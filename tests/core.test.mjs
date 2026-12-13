@@ -6,12 +6,20 @@ import { getNextBondScene, resolveBondChoice, resolveEnding } from '../src/core/
 import { getHeroine } from '../data/heroines.js';
 import { createEnemyInstance } from '../data/enemies.js';
 import { initBattle, playCard, endPlayerTurn, invokeHeroineAssist } from '../battle/engine.js';
+import { renderBishoujoSvg } from '../ui/artwork.js';
 
 test('deterministic RNG produces identical sequences for identical seeds', () => {
   const r1 = createRng('ASHEN-SEED-42');
   const r2 = createRng('ASHEN-SEED-42');
   assert.equal(r1.int(1, 100), r2.int(1, 100));
   assert.equal(r1.next(), r2.next());
+});
+
+test('Chubby Amiya Dance SD SVG art renders with ear wiggle and dance groove classes', () => {
+  const svg = renderBishoujoSvg('seraphina', 'smile');
+  assert.ok(svg.includes('sd-dance-bob'));
+  assert.ok(svg.includes('sd-ear-left'));
+  assert.ok(svg.includes('sd-ear-right'));
 });
 
 test('Fate Dice probability odds compute valid resonance & crit bounds', () => {

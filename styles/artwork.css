@@ -1,54 +1,53 @@
-/* Bespoke 2D Anime Bishoujo Portraits, Visual Novel Stage & Animated FX */
+/* Chubby Amiya Dance (당끼 댄스) Inspired 2D Chibi SD Art & Groove Animations */
 
 .portrait-frame {
-  width: 92px;
+  width: 96px;
   height: 104px;
-  border-radius: 14px;
-  background: radial-gradient(circle at 50% 25%, rgba(244, 114, 182, 0.22), rgba(13, 11, 20, 0.96));
-  border: 1px solid var(--border-strong);
+  border-radius: 20px;
+  background: radial-gradient(circle at 50% 35%, rgba(244, 114, 182, 0.26), rgba(18, 15, 29, 0.96));
+  border: 2px solid var(--border-strong);
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: center;
   flex-shrink: 0;
   overflow: hidden;
-  box-shadow: inset 0 0 16px rgba(0, 0, 0, 0.75);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5), inset 0 0 12px rgba(255, 255, 255, 0.08);
 }
 
 .portrait-frame svg {
-  width: 90px;
-  height: 102px;
+  width: 92px;
+  height: 100px;
   display: block;
 }
 
 .portrait-frame.sm {
-  width: 62px;
+  width: 64px;
   height: 70px;
-  border-radius: 12px;
+  border-radius: 14px;
 }
 
 .portrait-frame.sm svg {
   width: 60px;
-  height: 68px;
+  height: 66px;
 }
 
 .vn-stage-portrait {
-  width: 148px;
-  height: 168px;
-  border-radius: 18px;
-  background: radial-gradient(circle at 50% 22%, rgba(244, 114, 182, 0.28), rgba(15, 12, 26, 0.98));
-  border: 2px solid var(--accent-rose);
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65), 0 0 22px rgba(244, 114, 182, 0.22);
+  width: 152px;
+  height: 166px;
+  border-radius: 24px;
+  background: radial-gradient(circle at 50% 32%, rgba(244, 114, 182, 0.34), rgba(20, 16, 34, 0.98));
+  border: 2.5px solid var(--accent-gold-bright);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65), 0 0 24px rgba(244, 114, 182, 0.28);
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: center;
   flex-shrink: 0;
   overflow: hidden;
-  animation: floatIdle 3.6s ease-in-out infinite;
 }
 
 .vn-stage-portrait svg {
-  width: 144px;
-  height: 164px;
+  width: 146px;
+  height: 160px;
   display: block;
 }
 
@@ -59,28 +58,71 @@
 }
 
 .enemy-art-box {
-  width: 104px;
-  height: 116px;
-  border-radius: 16px;
-  background: radial-gradient(circle at 50% 30%, rgba(244, 114, 182, 0.26), rgba(13, 11, 20, 0.96));
-  border: 1px solid rgba(251, 113, 133, 0.55);
+  width: 108px;
+  height: 118px;
+  border-radius: 22px;
+  background: radial-gradient(circle at 50% 35%, rgba(251, 113, 133, 0.28), rgba(18, 15, 29, 0.96));
+  border: 2px solid rgba(251, 113, 133, 0.6);
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: center;
   flex-shrink: 0;
   overflow: hidden;
-  animation: floatIdle 3.2s ease-in-out infinite;
 }
 
 .enemy-art-box svg {
-  width: 100px;
+  width: 102px;
   height: 112px;
   display: block;
 }
 
-@keyframes floatIdle {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-4px); }
+/* Chubby Dance Groove & Ear Wiggle Animations */
+.sd-dance-bob {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: chubbyGroove 1.05s ease-in-out infinite;
+}
+
+.sd-ear-left {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: earWiggleLeft 1.05s ease-in-out infinite;
+}
+
+.sd-ear-right {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: earWiggleRight 1.05s ease-in-out infinite;
+}
+
+.sd-tail-sway {
+  transform-box: fill-box;
+  transform-origin: left center;
+  animation: tailSway 1.05s ease-in-out infinite;
+}
+
+@keyframes chubbyGroove {
+  0%, 100% { transform: translateY(0px) scaleY(1) scaleX(1) rotate(0deg); }
+  25% { transform: translateY(-5px) scaleY(1.03) scaleX(0.98) rotate(-2.5deg); }
+  50% { transform: translateY(2px) scaleY(0.95) scaleX(1.04) rotate(0deg); }
+  75% { transform: translateY(-5px) scaleY(1.03) scaleX(0.98) rotate(2.5deg); }
+}
+
+@keyframes earWiggleLeft {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-11deg); }
+  75% { transform: rotate(6deg); }
+}
+
+@keyframes earWiggleRight {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-6deg); }
+  75% { transform: rotate(11deg); }
+}
+
+@keyframes tailSway {
+  0%, 100% { transform: rotate(-8deg); }
+  50% { transform: rotate(10deg); }
 }
 
 .shake-hit {
@@ -88,20 +130,20 @@
 }
 
 @keyframes hitShake {
-  10%, 90% { transform: translate3d(-2px, 0, 0); }
-  20%, 80% { transform: translate3d(4px, 0, 0); }
-  30%, 50%, 70% { transform: translate3d(-6px, 0, 0); }
-  40%, 60% { transform: translate3d(6px, 0, 0); }
+  10%, 90% { transform: translate3d(-3px, 0, 0); }
+  20%, 80% { transform: translate3d(5px, 0, 0); }
+  30%, 50%, 70% { transform: translate3d(-7px, 0, 0); }
+  40%, 60% { transform: translate3d(7px, 0, 0); }
 }
 
 .scene-banner {
   width: 100%;
-  height: 126px;
+  height: 118px;
   border-radius: var(--radius-md);
-  border: 1px solid var(--border-strong);
+  border: 2px solid var(--border-strong);
   overflow: hidden;
-  background: #0d0b14;
-  box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.85);
+  background: #141024;
+  box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.7);
 }
 
 .scene-banner svg {
@@ -112,12 +154,12 @@
 
 /* Engraved Rune Dice */
 .fate-die {
-  width: 66px;
-  height: 66px;
-  border-radius: 14px;
-  background: linear-gradient(145deg, #221d38 0%, #0d0b14 100%);
+  width: 68px;
+  height: 68px;
+  border-radius: 16px;
+  background: linear-gradient(145deg, #2b2247 0%, #131020 100%);
   border: 2px solid var(--accent-gold);
-  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.18);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -128,12 +170,12 @@
   transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
 }
 
-.fate-die.rune-SUN { border-color: #fbbf24; }
+.fate-die.rune-SUN { border-color: #fde047; }
 .fate-die.rune-MOON { border-color: #38bdf8; }
-.fate-die.rune-ABYSS { border-color: #c084fc; }
+.fate-die.rune-ABYSS { border-color: #d8b4fe; }
 
 .fate-die.locked {
-  box-shadow: 0 0 16px rgba(56, 189, 248, 0.65), inset 0 0 8px rgba(56, 189, 248, 0.35);
+  box-shadow: 0 0 16px rgba(56, 189, 248, 0.7), inset 0 0 8px rgba(56, 189, 248, 0.35);
   transform: translateY(-4px) scale(1.04);
 }
 
@@ -144,25 +186,25 @@
 
 /* Card Rarity & Foil Shimmer */
 .tactical-card.rarity-rare {
-  border-color: rgba(249, 216, 156, 0.65);
-  background: linear-gradient(155deg, rgba(44, 33, 58, 0.96), rgba(18, 16, 30, 0.98));
-  box-shadow: 0 8px 22px rgba(226, 176, 94, 0.18);
+  border-color: rgba(253, 224, 71, 0.72);
+  background: linear-gradient(155deg, rgba(52, 37, 74, 0.96), rgba(20, 16, 34, 0.98));
+  box-shadow: 0 8px 22px rgba(253, 224, 71, 0.18);
 }
 
 .tactical-card.rarity-uncommon {
-  border-color: rgba(56, 189, 248, 0.45);
+  border-color: rgba(56, 189, 248, 0.5);
 }
 
 .tactical-card.type-curse {
-  border-color: rgba(192, 132, 252, 0.55);
-  background: linear-gradient(155deg, rgba(46, 18, 54, 0.95), rgba(15, 12, 22, 0.98));
+  border-color: rgba(216, 180, 254, 0.6);
+  background: linear-gradient(155deg, rgba(54, 20, 64, 0.95), rgba(18, 13, 26, 0.98));
 }
 
 .fx-banner {
   padding: 8px 12px;
   border-radius: var(--radius-sm);
-  background: linear-gradient(90deg, rgba(244, 114, 182, 0.2), rgba(56, 189, 248, 0.16));
-  border: 1px solid rgba(244, 114, 182, 0.42);
+  background: linear-gradient(90deg, rgba(244, 114, 182, 0.24), rgba(253, 224, 71, 0.18));
+  border: 1.5px solid rgba(253, 224, 71, 0.52);
   font-family: var(--font-mono);
   font-size: 0.82rem;
   color: var(--accent-gold-bright);

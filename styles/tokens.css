@@ -1,34 +1,34 @@
 :root {
-  --bg-obsidian: #0d0b14;
-  --bg-surface: rgba(21, 18, 33, 0.9);
-  --bg-elevated: rgba(31, 26, 48, 0.94);
-  --bg-card: rgba(26, 22, 41, 0.96);
-  --border-subtle: rgba(232, 185, 115, 0.24);
-  --border-strong: rgba(249, 216, 156, 0.6);
+  --bg-obsidian: #120f1d;
+  --bg-surface: rgba(25, 20, 42, 0.92);
+  --bg-elevated: rgba(38, 30, 62, 0.95);
+  --bg-card: rgba(31, 25, 52, 0.97);
+  --border-subtle: rgba(251, 182, 206, 0.28);
+  --border-strong: rgba(253, 224, 71, 0.72);
 
-  --text-primary: #f8f4ee;
-  --text-secondary: #c2bad0;
-  --text-muted: #847b96;
+  --text-primary: #fffdf9;
+  --text-secondary: #ddd3ee;
+  --text-muted: #9d90b8;
 
-  --accent-gold: #e2b05e;
-  --accent-gold-bright: #fae0a8;
+  --accent-gold: #f59e0b;
+  --accent-gold-bright: #fde047;
   --accent-rose: #f472b6;
   --accent-crimson: #fb7185;
   --accent-arcane: #38bdf8;
-  --accent-emerald: #34d399;
+  --accent-emerald: #4ade80;
   --accent-abyss: #c084fc;
 
-  --covenant-order: #fbbf24;
+  --covenant-order: #facc15;
   --covenant-chaos: #38bdf8;
-  --covenant-abyss: #c084fc;
+  --covenant-abyss: #d8b4fe;
 
   --font-sans: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-serif: 'Noto Serif KR', Georgia, 'Times New Roman', serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  --radius-sm: 8px;
-  --radius-md: 14px;
-  --radius-lg: 20px;
-  --shadow-card: 0 16px 38px rgba(0, 0, 0, 0.65);
-  --shadow-glow-gold: 0 0 28px rgba(244, 114, 182, 0.16), 0 0 24px rgba(226, 176, 94, 0.2);
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --shadow-card: 0 14px 32px rgba(9, 6, 18, 0.72);
+  --shadow-glow-gold: 0 0 26px rgba(244, 114, 182, 0.25), 0 0 22px rgba(253, 224, 71, 0.2);
 }
