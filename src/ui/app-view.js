@@ -81,10 +81,24 @@ export function mountApp(root, ambientTheme = { setTheme() {} }) {
     bondResult: null,
     galleryHeroineId: 'seraphina',
     galleryExpression: 'smile',
+    danceFeverActive: false,
     hubMessage: '',
     drawerMode: null, // null | 'chronicle' | 'deck' | 'codex'
     shakeTarget: null
   };
+
+  function triggerDanceBoost(durationMs = 4200) {
+    ui.danceFeverActive = true;
+    soundEngine.setDanceBoost(true);
+    if (typeof window !== 'undefined') {
+      window.clearTimeout(triggerDanceBoost._timer);
+      triggerDanceBoost._timer = window.setTimeout(() => {
+        ui.danceFeverActive = false;
+        soundEngine.setDanceBoost(false);
+        render();
+      }, durationMs);
+    }
+  }
 
   function syncEnvironment() {
     if (ui.run) {
@@ -99,6 +113,21 @@ export function mountApp(root, ambientTheme = { setTheme() {} }) {
     } else {
       ambientTheme.setTheme(1, 'order');
     }
+
+    const shouldBoost = ui.danceFeverActive || ui.screen === 'gallery' || ui.screen === 'reward';
+    if (typeof document !== 'undefined' && document.body) {
+      document.body.classList.toggle('dance-boost-active', shouldBoost);
+    }
+  }
+
+  function renderDanceBoostBadge() {
+    const isFever = ui.danceFeverActive || ui.screen === 'gallery' || ui.screen === 'reward';
+    if (!isFever) return '';
+    return `
+      <div class="dance-fever-banner">
+        💃 통통 당끼 댄스 부스트 발동 중! (리듬 템포 UP · 찰랑귀 그루브 2배)
+      </div>
+    `;
   }
 
   function renderTopHud() {
@@ -122,7 +151,7 @@ export function mountApp(root, ambientTheme = { setTheme() {} }) {
           </div>
           <button class="btn btn-sm" data-action="toggle-drawer" data-drawer="deck">🃏 덱 (${r.deck.length})</button>
           <button class="btn btn-sm" data-action="toggle-drawer" data-drawer="chronicle">📜 연대기 (${r.chronicleLog.length})</button>
-          <button class="btn btn-sm" data-action="toggle-bgm">${soundEngine.bgmActive ? '🎵 BGM ON' : '🎵 BGM'}</button>
+          <button class="btn btn-sm" data-action="toggle-bgm">${soundEngine.bgmActive ? '🎵 댄스 BGM ON' : '🎵 댄스 BGM'}</button>
           <button class="btn btn-sm" data-action="toggle-mute">${soundEngine.muted ? '🔇' : '🔊'}</button>
           <button class="btn btn-sm" data-action="quit-to-title">타이틀</button>
         </div>
@@ -228,10 +257,10 @@ export function mountApp(root, ambientTheme = { setTheme() {} }) {
     return `
       <section class="hero-panel">
         <div class="hero-header">
-          <div class="eyebrow">RIFT GAMBIT CHRONICLES · MAIDEN EDITION v3.1</div>
+          <div class="eyebrow">RIFT GAMBIT CHRONICLES · CHUBBY DANCE EDITION v4.1</div>
           <h1 class="hero-title">ASHEN CROWN : 잿빛 왕관과 별빛의 소녀들</h1>
           <p class="hero-subtitle">
-            오직 매력적인 2D 미소녀 히로인들과 함께 엮어가는 선택지 자유도 중심 다크 판타지 로그라이트.<br/>
+            통통한 SD 당끼 댄스 화풍과 경쾌한 리듬 루프가 함께하는 선택지 자유도 중심 판타지 전략 로그라이트.<br/>
             파트너 히로인을 선택하고, 3단계 연애 인연 이벤트와 자유 행동으로 호감도를 쌓아 트루 엔딩에 도달하십시오.
           </p>
         </div>
@@ -306,7 +335,7 @@ export function mountApp(root, ambientTheme = { setTheme() {} }) {
           }
           <button class="btn btn-gambit" data-action="open-gallery">🖼️ 히로인 & 엔딩 갤러리 (${unlockedHeroineCount}/${getAllHeroines().length} · 엔딩 ${gallery.unlockedEndings.length})</button>
           <button class="btn" data-action="toggle-drawer" data-drawer="codex">📖 엔딩 도감 (${codex.endings.length})</button>
-          <button class="btn" data-action="toggle-bgm">${soundEngine.bgmActive ? '🎵 BGM 끄기' : '🎵 BGM 켜기'}</button>
+          <button class="btn" data-action="toggle-bgm">${soundEngine.bgmActive ? '🎵 댄스 BGM 끄기' : '🎵 댄스 BGM 켜기'}</button>
         </div>
         ${renderDrawer()}
       </section>
@@ -336,12 +365,16 @@ export function mountApp(root, ambientTheme = { setTheme() {} }) {
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
           <div>
             <div class="eyebrow">MAIDEN & ENDING ARCHIVE GALLERY</div>
-            <h1 class="hero-title" style="font-size:1.75rem;text-align:left;margin-bottom:2px;">🖼️ 히로인 일러스트 & 엔딩 갤러리</h1>
+            <h1 class="hero-title" style="font-size:1.75rem;text-align:left;margin-bottom:2px;">🖼️ 히로인 댄스 갤러리 & 엔딩 아카이브</h1>
           </div>
-          <button class="btn btn-primary" data-action="quit-to-title">⬅️ 타이틀로 돌아가기</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            ${renderDanceBoostBadge()}
+            <button class="btn btn-rose btn-sm" data-action="trigger-dance-encore">💃 댄스 앙코르!</button>
+            <button class="btn btn-primary" data-action="quit-to-title">⬅️ 타이틀로 돌아가기</button>
+          </div>
         </div>
 
-        <div class="section-label">I. 히로인 일러스트 & 표정 컬렉션</div>
+        <div class="section-label">I. 히로인 2D SD 일러스트 & 표정 컬렉션</div>
         <div style="display:flex;flex-wrap:wrap;gap:8px;">
           ${heroines
             .map((h) => {
@@ -464,6 +497,7 @@ export function mountApp(root, ambientTheme = { setTheme() {} }) {
 
     return `
       ${renderTopHud()}
+      ${renderDanceBoostBadge()}
       ${ui.hubMessage ? `<div class="fx-banner">${ui.hubMessage}</div>` : ''}
 
       <div class="hub-grid">
@@ -813,11 +847,22 @@ export function mountApp(root, ambientTheme = { setTheme() {} }) {
   }
 
   function renderReward() {
+    const r = ui.run;
+    const partnerHeroine = getHeroine(r.heroineId);
     return `
       ${renderTopHud()}
       <section class="chronicle-panel">
-        <h2 class="chronicle-title">🏆 결투 승리 전리품 선택</h2>
-        <p style="color:var(--text-secondary);font-size:0.9rem;">상대 히로인과의 결투에서 승리했습니다! 덱에 편입할 전술 카드 1장을 선택하십시오.</p>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+          <h2 class="chronicle-title">🏆 결투 승리! 당끼 댄스 세레모니 & 전리품 선택</h2>
+          ${renderDanceBoostBadge()}
+        </div>
+        <div class="vn-dialogue-stage">
+          <div class="vn-stage-portrait">${renderBishoujoSvg(partnerHeroine.id, 'smile')}</div>
+          <div style="flex:1;">
+            <div class="speaker-badge">💖 ${partnerHeroine.name} · 승리 축하 댄스!</div>
+            <p class="chronicle-prose">결투에서 승리해 소녀들이 신나게 당끼 댄스를 추며 기뻐합니다! 덱에 편입할 전술 카드 1장을 선택하십시오.</p>
+          </div>
+        </div>
         <div class="hand-grid">
           ${ui.rewardCards
             .map(
@@ -961,7 +1006,10 @@ export function mountApp(root, ambientTheme = { setTheme() {} }) {
     return `
       <section class="chronicle-panel">
         <div class="scene-banner">${renderEventSceneSvg('throne')}</div>
-        <div class="eyebrow">CHRONICLE COMPLETED · SEED ${r.seed}</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+          <div class="eyebrow">CHRONICLE COMPLETED · SEED ${r.seed}</div>
+          ${renderDanceBoostBadge()}
+        </div>
         <div class="vn-dialogue-stage">
           <div class="vn-stage-portrait">${renderBishoujoSvg(ending.portraitId || 'elysia', 'blush')}</div>
           <div style="flex:1;">
@@ -1064,14 +1112,20 @@ export function mountApp(root, ambientTheme = { setTheme() {} }) {
       render();
     } else if (action === 'open-gallery') {
       soundEngine.playClick();
+      triggerDanceBoost(5000);
       const gallery = loadGallery();
       const metIds = Object.keys(gallery.heroines || {}).filter((k) => gallery.heroines[k]?.met);
       ui.galleryHeroineId = metIds[0] || 'seraphina';
       ui.galleryExpression = gallery.heroines[ui.galleryHeroineId]?.expressions?.[0] || 'smile';
       ui.screen = 'gallery';
       render();
+    } else if (action === 'trigger-dance-encore') {
+      soundEngine.playVictory();
+      triggerDanceBoost(5000);
+      render();
     } else if (action === 'select-gallery-heroine') {
       soundEngine.playClick();
+      triggerDanceBoost(3500);
       const hId = target.dataset.heroineId;
       const gallery = loadGallery();
       ui.galleryHeroineId = hId;
@@ -1084,6 +1138,7 @@ export function mountApp(root, ambientTheme = { setTheme() {} }) {
       render();
     } else if (action === 'start-new-run') {
       soundEngine.playVictory();
+      triggerDanceBoost(3200);
       const seedEl = document.getElementById('seed-field');
       const ascEl = document.getElementById('ascension-select');
       const modEl = document.getElementById('modifier-select');
@@ -1150,6 +1205,7 @@ export function mountApp(root, ambientTheme = { setTheme() {} }) {
       render();
     } else if (action === 'choose-bond') {
       soundEngine.playGambitWin();
+      triggerDanceBoost(2800);
       const stage = Number(target.dataset.stage);
       const idx = Number(target.dataset.choiceIdx);
       const h = getHeroine(ui.activeBondHeroineId);
@@ -1218,6 +1274,7 @@ export function mountApp(root, ambientTheme = { setTheme() {} }) {
       const res = invokeHeroineAssist(ui.rng, ui.battle, ui.run, target.dataset.heroineId);
       if (res.ok && ui.battle.status === 'victory') {
         soundEngine.playVictory();
+        triggerDanceBoost(4500);
         ui.rewardCards = ui.rng.shuffle(getRewardCardPool()).slice(0, 3);
         ui.screen = 'reward';
       }
@@ -1235,6 +1292,7 @@ export function mountApp(root, ambientTheme = { setTheme() {} }) {
       }
       if (ui.battle.status === 'victory') {
         soundEngine.playVictory();
+        triggerDanceBoost(4500);
         ui.rewardCards = ui.rng.shuffle(getRewardCardPool()).slice(0, 3);
         ui.screen = 'reward';
       }
@@ -1248,6 +1306,7 @@ export function mountApp(root, ambientTheme = { setTheme() {} }) {
         ui.screen = 'defeated';
       } else if (ui.battle.status === 'victory') {
         soundEngine.playVictory();
+        triggerDanceBoost(4500);
         ui.rewardCards = ui.rng.shuffle(getRewardCardPool()).slice(0, 3);
         ui.screen = 'reward';
       }
