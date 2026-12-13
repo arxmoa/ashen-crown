@@ -1,6 +1,6 @@
 import { CLASSES } from '../data/classes.js';
 import { ORIGINS } from '../data/origins.js';
-import { getAllHeroines, getHeroine } from '../data/heroines.js';
+import { getAllHeroines, getHeroine, getHeroineAffectionReaction } from '../data/heroines.js';
 import { getRewardCardPool } from '../data/cards.js';
 import { getRelic, getRandomRelics } from '../data/relics.js';
 import { ACTS, ENDINGS } from '../data/events.js';
@@ -257,10 +257,10 @@ export function mountApp(root, ambientTheme = { setTheme() {} }) {
     return `
       <section class="hero-panel">
         <div class="hero-header">
-          <div class="eyebrow">RIFT GAMBIT CHRONICLES · VISUAL NOVEL EDITION v5.0</div>
+          <div class="eyebrow">RIFT GAMBIT CHRONICLES · VISUAL NOVEL EDITION v5.1</div>
           <h1 class="hero-title">ASHEN CROWN : 잿빛 왕관과 별빛의 소녀들</h1>
           <p class="hero-subtitle">
-            정교한 2D 미소녀 비주얼 노벨 서사와 다중 선택지, 3단계 연애 대화로 엮어가는 다크 판타지 연대기.<br/>
+            정교한 2D 미소녀 비주얼 노벨 서사와 다중 선택지, 호감도 반응형 대화로 엮어가는 다크 판타지 연대기.<br/>
             파트너 히로인을 선택하고, 소녀들과의 대화와 자유로운 선택으로 각자의 트루 엔딩에 도달하십시오.
           </p>
         </div>
@@ -489,7 +489,9 @@ export function mountApp(root, ambientTheme = { setTheme() {} }) {
     const ev = ui.currentEvent;
     const speakerId = ev.speakerId || r.heroineId;
     const speaker = getHeroine(speakerId);
-    const expr = ev.expression || 'smile';
+    const affectionLv = (r.affection && r.affection[speakerId]) || 1;
+    const affectionReaction = getHeroineAffectionReaction(speakerId, affectionLv);
+    const expr = affectionLv >= 2 ? affectionReaction.expression : ev.expression || affectionReaction.expression || 'smile';
     recordHeroineGalleryUnlock(speakerId, expr);
 
     const isBossReady = r.chapterTurn >= r.maxTurnsPerAct;
@@ -517,11 +519,12 @@ export function mountApp(root, ambientTheme = { setTheme() {} }) {
           <div class="vn-dialogue-stage">
             <div class="vn-stage-portrait mood-${expr}">${renderBishoujoSvg(speaker.id, expr)}</div>
             <div class="vn-text-column">
-              <div class="speaker-badge">💖 ${speaker.name} · ${speaker.title} <span class="vn-emotion-tag">[${EXPRESSION_LABELS[expr]}]</span></div>
+              <div class="speaker-badge">💖 ${speaker.name} · ${speaker.title} <span class="vn-emotion-tag">[호감 Lv.${affectionLv} · ${EXPRESSION_LABELS[expr]}]</span></div>
               <p class="chronicle-prose">${ev.prose}</p>
+              <div class="quote-callout">${affectionReaction.greeting}</div>
               ${ev.quote ? `<div class="quote-callout">${ev.quote}</div>` : ''}
               <div class="vn-inner-monologue">
-                지휘관 독백: 「${speaker.name}의 표정과 숨결이 가까이에 있다. 지금 어떤 말과 선택을 건넬까?」
+                지휘관 독백: 「${affectionReaction.monologue}」
               </div>
             </div>
           </div>
@@ -607,20 +610,21 @@ export function mountApp(root, ambientTheme = { setTheme() {} }) {
             ${getAllHeroines()
               .map((h) => {
                 const lv = r.affection[h.id] || 1;
+                const reaction = getHeroineAffectionReaction(h.id, lv);
                 const nextScene = getNextBondScene(r, h.id);
                 const completedCount = h.bondScenes.length - (nextScene ? h.bondScenes.findIndex((s) => s.stage === nextScene.stage) : 0);
                 const hearts = '♥'.repeat(lv) + '♡'.repeat(Math.max(0, 5 - lv));
                 return `
                   <div class="companion-card">
                     <div style="display:flex;align-items:center;gap:10px;">
-                      <div class="portrait-frame sm">${renderBishoujoSvg(h.id, lv >= 3 ? 'blush' : 'smile')}</div>
+                      <div class="portrait-frame sm">${renderBishoujoSvg(h.id, reaction.expression)}</div>
                       <div>
                         <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
                           <strong>${h.name}</strong>
                           <span style="color:var(--accent-rose);font-size:0.82rem;letter-spacing:1px;">${hearts}</span>
                           <span style="font-size:0.7rem;color:var(--text-muted);">대화 ${completedCount}/${h.bondScenes.length}단계</span>
                         </div>
-                        <div style="font-size:0.75rem;color:var(--text-secondary);">${h.title}</div>
+                        <div style="font-size:0.74rem;color:var(--text-secondary);">${reaction.greeting}</div>
                         <div style="font-size:0.72rem;color:var(--accent-arcane);">${lv >= 2 ? `✨ ${h.assistName} 해금됨` : '🔒 호감 Lv.2에 지원기 해금'}</div>
                       </div>
                     </div>
@@ -654,8 +658,10 @@ export function mountApp(root, ambientTheme = { setTheme() {} }) {
   function renderBondScene() {
     const r = ui.run;
     const h = getHeroine(ui.activeBondHeroineId);
+    const affectionLv = (r.affection && r.affection[h.id]) || 1;
+    const reaction = getHeroineAffectionReaction(h.id, affectionLv);
     const scene = getNextBondScene(r, h.id) || h.bondScenes[h.bondScenes.length - 1];
-    const expr = scene.expression || 'blush';
+    const expr = scene.expression || reaction.expression || 'blush';
     recordHeroineGalleryUnlock(h.id, expr);
 
     return `
@@ -663,18 +669,18 @@ export function mountApp(root, ambientTheme = { setTheme() {} }) {
       <section class="chronicle-panel">
         <div class="vn-chapter-strip">
           <span class="vn-chapter-kicker">HEROINE BOND EVENT · ${h.name} · ${scene.stage}/${h.bondScenes.length}단계</span>
-          <span style="font-size:0.78rem;color:var(--accent-rose);">현재 호감도 Lv.${r.affection[h.id] || 1}/5</span>
+          <span style="font-size:0.78rem;color:var(--accent-rose);">현재 호감도 Lv.${affectionLv}/5</span>
         </div>
         <h2 class="chronicle-title">💖 ${scene.title}</h2>
 
         <div class="vn-dialogue-stage">
           <div class="vn-stage-portrait mood-${expr}">${renderBishoujoSvg(h.id, expr)}</div>
           <div class="vn-text-column">
-            <div class="speaker-badge">💖 ${h.name} <span class="vn-emotion-tag">[${EXPRESSION_LABELS[expr]}]</span></div>
+            <div class="speaker-badge">💖 ${h.name} <span class="vn-emotion-tag">[호감 Lv.${affectionLv} · ${EXPRESSION_LABELS[expr]}]</span></div>
             <p class="chronicle-prose">${scene.prose}</p>
             <div class="quote-callout">${scene.quote}</div>
             <div class="vn-inner-monologue">
-              지휘관 독백: 「${h.name}의 진심이 담긴 눈빛이 조용히 내 마음을 두드린다.」
+              지휘관 독백: 「${reaction.monologue}」
             </div>
           </div>
         </div>
@@ -858,6 +864,8 @@ export function mountApp(root, ambientTheme = { setTheme() {} }) {
   function renderReward() {
     const r = ui.run;
     const partnerHeroine = getHeroine(r.heroineId);
+    const lv = (r.affection && r.affection[partnerHeroine.id]) || 1;
+    const reaction = getHeroineAffectionReaction(partnerHeroine.id, lv);
     return `
       ${renderTopHud()}
       <section class="chronicle-panel">
@@ -868,8 +876,9 @@ export function mountApp(root, ambientTheme = { setTheme() {} }) {
         <div class="vn-dialogue-stage">
           <div class="vn-stage-portrait mood-smile">${renderBishoujoSvg(partnerHeroine.id, 'smile')}</div>
           <div class="vn-text-column">
-            <div class="speaker-badge">💖 ${partnerHeroine.name} <span class="vn-emotion-tag">[미소]</span></div>
+            <div class="speaker-badge">💖 ${partnerHeroine.name} <span class="vn-emotion-tag">[호감 Lv.${lv} · 미소]</span></div>
             <p class="chronicle-prose">결투가 끝나고 긴장이 풀리자 ${partnerHeroine.name}이(가) 안도의 미소를 지으며 다가옵니다. 덱에 편입할 전술 카드 1장을 선택하십시오.</p>
+            <div class="vn-inner-monologue">지휘관 독백: 「${reaction.monologue}」</div>
           </div>
         </div>
         <div class="hand-grid">
@@ -901,16 +910,19 @@ export function mountApp(root, ambientTheme = { setTheme() {} }) {
     const r = ui.run;
     const discount = r.modifier === 'golden_age' ? 0.75 : 1.0;
     const purgeCost = Math.round(40 * discount);
+    const noctisLv = (r.affection && r.affection.noctis) || 1;
+    const noctisReaction = getHeroineAffectionReaction('noctis', noctisLv);
 
     return `
       ${renderTopHud()}
       <section class="chronicle-panel">
         <div class="vn-dialogue-stage">
-          <div class="vn-stage-portrait mood-smile">${renderBishoujoSvg('noctis', 'smile')}</div>
+          <div class="vn-stage-portrait mood-${noctisReaction.expression}">${renderBishoujoSvg('noctis', noctisReaction.expression)}</div>
           <div class="vn-text-column">
-            <div class="speaker-badge">💖 녹티스 · 방랑 암시장의 연우귀 상인 <span class="vn-emotion-tag">[미소]</span></div>
+            <div class="speaker-badge">💖 녹티스 · 방랑 암시장의 연우귀 상인 <span class="vn-emotion-tag">[호감 Lv.${noctisLv}]</span></div>
             <h2 class="chronicle-title">⚖️ 녹티스의 비밀 상점 & 기억 소각로</h2>
-            <p class="quote-callout">「어서 와 단장~ 오늘도 진귀한 성물이랑 마도서를 잔뜩 챙겨왔어! 마음껏 골라봐!」</p>
+            <p class="quote-callout">${noctisReaction.greeting}</p>
+            <div class="vn-inner-monologue">지휘관 독백: 「${noctisReaction.monologue}」</div>
           </div>
         </div>
         ${ui.hubMessage ? `<div class="outcome-box"><strong>${ui.hubMessage}</strong></div>` : ''}
@@ -968,6 +980,8 @@ export function mountApp(root, ambientTheme = { setTheme() {} }) {
   function renderCamp() {
     const r = ui.run;
     const partnerHeroine = getHeroine(r.heroineId);
+    const lv = (r.affection && r.affection[partnerHeroine.id]) || 1;
+    const reaction = getHeroineAffectionReaction(partnerHeroine.id, lv);
     return `
       ${renderTopHud()}
       <section class="chronicle-panel">
@@ -976,10 +990,12 @@ export function mountApp(root, ambientTheme = { setTheme() {} }) {
         </div>
         <h2 class="chronicle-title">🏕️ 별빛 야영지</h2>
         <div class="vn-dialogue-stage">
-          <div class="vn-stage-portrait mood-blush">${renderBishoujoSvg(partnerHeroine.id, 'blush')}</div>
+          <div class="vn-stage-portrait mood-${reaction.expression}">${renderBishoujoSvg(partnerHeroine.id, reaction.expression)}</div>
           <div class="vn-text-column">
-            <div class="speaker-badge">💖 ${partnerHeroine.name} <span class="vn-emotion-tag">[수줍은 홍조]</span></div>
+            <div class="speaker-badge">💖 ${partnerHeroine.name} <span class="vn-emotion-tag">[호감 Lv.${lv}]</span></div>
             <p class="chronicle-prose">모닥불이 타오르는 밤, ${partnerHeroine.name}이(가) 나란히 앉아 휴식과 단련의 시간을 권합니다.</p>
+            <div class="quote-callout">${reaction.greeting}</div>
+            <div class="vn-inner-monologue">지휘관 독백: 「${reaction.monologue}」</div>
           </div>
         </div>
         ${ui.hubMessage ? `<div class="outcome-box"><strong>${ui.hubMessage}</strong></div>` : ''}

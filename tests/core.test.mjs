@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createRng, calculateFateOdds } from '../src/core/rng.js';
 import { createNewRun, applyAlignment, addAffection } from '../src/core/run-state.js';
 import { getNextBondScene, resolveBondChoice, resolveEnding } from '../src/core/narrative.js';
-import { getHeroine } from '../data/heroines.js';
+import { getHeroine, getHeroineAffectionReaction } from '../data/heroines.js';
 import { createEnemyInstance } from '../data/enemies.js';
 import { initBattle, playCard, endPlayerTurn, invokeHeroineAssist } from '../battle/engine.js';
 import { renderBishoujoSvg } from '../ui/artwork.js';
@@ -13,6 +13,17 @@ test('deterministic RNG produces identical sequences for identical seeds', () =>
   const r2 = createRng('ASHEN-SEED-42');
   assert.equal(r1.int(1, 100), r2.int(1, 100));
   assert.equal(r1.next(), r2.next());
+});
+
+test('heroine affection reactions scale across levels 1 to 5 with distinct lines and expressions', () => {
+  const lv1 = getHeroineAffectionReaction('seraphina', 1);
+  const lv3 = getHeroineAffectionReaction('seraphina', 3);
+  const lv5 = getHeroineAffectionReaction('seraphina', 5);
+  assert.equal(lv1.expression, 'neutral');
+  assert.equal(lv3.expression, 'blush');
+  assert.equal(lv5.expression, 'awakened');
+  assert.notEqual(lv1.greeting, lv3.greeting);
+  assert.notEqual(lv3.monologue, lv5.monologue);
 });
 
 test('bishoujo visual novel SVG portrait renders breathing & hair sway layers', () => {

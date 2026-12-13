@@ -1,4 +1,4 @@
-// 2D Bishoujo Companion & Heroine Bond Roster (3-Stage Bond Scenes, Affection, Assist Powers & Endings)
+// 2D Bishoujo Companion & Heroine Bond Roster (3-Stage Bond Scenes, Affection Reactions, Assist Powers & Endings)
 
 export const HEROINES = {
   seraphina: {
@@ -9,6 +9,33 @@ export const HEROINES = {
     preferredAxis: 'order',
     assistName: '성광의 수호진',
     assistDesc: '전투 지원: 방어도 +14 및 체력 5 회복',
+    affectionLines: {
+      1: {
+        expression: 'neutral',
+        greeting: '「지휘관님, 오늘도 기사단의 규율과 전열을 흐트러뜨리지 않겠습니다.」',
+        monologue: '백은의 갑주 아래 단단히 다잡은 세라피나의 자세에서 성전기사단장의 위엄이 느껴진다.'
+      },
+      2: {
+        expression: 'smile',
+        greeting: '「지휘관님과 함께라면… 이상하게도 마음이 차분해지고 용기가 솟아요.」',
+        monologue: '아까보다 부드러워진 세라피나의 시선이 내 걸음을 따라온다. 조금씩 거리가 좁혀지고 있다.'
+      },
+      3: {
+        expression: 'blush',
+        greeting: '「저, 저기… 혹시 지금 저를 바라보신 건가요? 아직은 조금… 부끄러운데요.」',
+        monologue: '평소의 침착함을 잃고 귀끝까지 붉힌 세라피나의 모습에 나도 모르게 미소가 번진다.'
+      },
+      4: {
+        expression: 'blush',
+        greeting: '「단장님… 아니, 이제는 이름만으로 불러주셔도 괜찮아요. 당신 곁이 제일 따뜻하니까요.」',
+        monologue: '세라피나가 내 소매 끝을 살짝 맞잡은 채 조심스럽게 속삭인다. 이젠 서로를 향한 마음이 숨겨지지 않는다.'
+      },
+      5: {
+        expression: 'awakened',
+        greeting: '「왕관도, 율법도, 세계의 운명도… 세라피나의 모든 것은 오직 당신을 위해 존재해요.」',
+        monologue: '가장 깊은 신뢰와 사랑이 담긴 세라피나의 눈빛 앞에서, 어떤 시련이 와도 끝까지 함께하겠다고 다짐한다.'
+      }
+    },
     endingTitle: '히로인 트루 엔딩: 백은의 맹세와 영원한 서약',
     endingSubtitle: '세라피나와 함께 왕국의 새벽을 맞이한 기사단장의 연인',
     endingProse:
@@ -80,6 +107,33 @@ export const HEROINES = {
     preferredAxis: 'chaos',
     assistName: '별무리 확률 폭풍',
     assistDesc: '전투 지원: 주사위 재굴림 + AP +1 + 카드 2장 드로우',
+    affectionLines: {
+      1: {
+        expression: 'smile',
+        greeting: '「후훗, 천재 비전 마도사 리리스벨 님이 함께해주니 운이 좋지?」',
+        monologue: '모자 챙 아래 반짝이는 리리스벨의 눈동자가 다음 실험거리를 찾듯 호기심으로 빛난다.'
+      },
+      2: {
+        expression: 'smile',
+        greeting: '「어라, 또 내 얘기 하려던 거 아니야? 요즘 네 눈빛이 자꾸 나한테 멈추는걸?」',
+        monologue: '장난스러운 웃음 속에서도 리리스벨의 목소리가 한층 가볍고 친근하게 울린다.'
+      },
+      3: {
+        expression: 'blush',
+        greeting: '「흥, 네가 그렇게 가까이 오면… 마력 계산이 빗나가버리잖아, 바보야.」',
+        monologue: '늘 여유롭던 마녀가 시선을 살짝 피하며 뺨을 붉히는 모습이 의외로 사랑스럽다.'
+      },
+      4: {
+        expression: 'blush',
+        greeting: '「다른 사람한테는 절대 안 보여주는 특별 마법인데… 네 옆에만 있으면 자꾸 쓰게 돼.」',
+        monologue: '별빛 가루가 흩날리는 밤공기 속에서 리리스벨의 손끝이 내 손등을 스치듯 닿는다.'
+      },
+      5: {
+        expression: 'awakened',
+        greeting: '「모든 확률을 다 합쳐도 네가 내 곁에 있는 기적엔 못 미쳐. 영원히 내 곁에 있어줘!」',
+        monologue: '천재 마녀의 모든 계산이 단 한 사람—나를 향한 진심으로 귀결되고 있다.'
+      }
+    },
     endingTitle: '히로인 트루 엔딩: 별빛 마녀와 끝없는 여행',
     endingSubtitle: '리리스벨과 함께 운명의 주사위를 굴리며 세계를 누비는 연인',
     endingProse:
@@ -151,6 +205,33 @@ export const HEROINES = {
     preferredAxis: 'abyss',
     assistName: '월하 일섬 · 그림자 베기',
     assistDesc: '전투 지원: 방어 무시 18 피해 + 적 중독 4 부여',
+    affectionLines: {
+      1: {
+        expression: 'neutral',
+        greeting: '「…주변 경계는 마쳤습니다. 명령만 내려주십시오.」',
+        monologue: '그림자처럼 고요히 서 있는 아야메의 기척에서 흔들림 없는 호위무사의 절도가 느껴진다.'
+      },
+      2: {
+        expression: 'neutral',
+        greeting: '「…오늘 밤 바람이 차갑습니다. 무리하지 마십시오.」',
+        monologue: '무뚝뚝한 말투 속에도 나를 걱정하는 아야메의 세심한 배려가 조용히 스며 있다.'
+      },
+      3: {
+        expression: 'blush',
+        greeting: '「…그렇게 가까이 오시면, 검을 쥔 손끝이 떨려옵니다. …이상하군요.」',
+        monologue: '언제나 침착하던 아야메의 시선이 흔들리며 붉은 눈동자가 살짝 내려앉는다.'
+      },
+      4: {
+        expression: 'blush',
+        greeting: '「…당신을 지키는 일은 이제 의무가 아닙니다. 제 마음이 원하는 일입니다.」',
+        monologue: '아야메가 나직이 건네는 고백에 밤바람마저 숨을 죽인 듯 고요해진다.'
+      },
+      5: {
+        expression: 'smile',
+        greeting: '「…당신이 계신 곳이라면 어디든 좋습니다. 제 칼도, 제 마음도 모두 당신 것입니다.」',
+        monologue: '마침내 마음을 활짝 연 아야메의 은은한 미소가 어둠 속 달빛보다 환하게 빛난다.'
+      }
+    },
     endingTitle: '히로인 트루 엔딩: 달빛 아래 피어난 붉은 동백',
     endingSubtitle: '아야메의 검이 칼집에 잠들고 평온한 일상을 함께하는 연인',
     endingProse:
@@ -222,6 +303,33 @@ export const HEROINES = {
     preferredAxis: 'order',
     assistName: '구원의 성가 · 치유의 빛',
     assistDesc: '전투 지원: 체력 12 회복 + 방어도 +8',
+    affectionLines: {
+      1: {
+        expression: 'smile',
+        greeting: '「어머, 오늘도 이곳을 찾아주셨네요. 상처 입은 곳이 있다면 언제든 말씀해 주세요.」',
+        monologue: '온화한 미소 뒤로 어딘가 아슬아슬한 기척을 감춘 클레어의 시선이 묘하게 깊다.'
+      },
+      2: {
+        expression: 'smile',
+        greeting: '「후훗, 당신의 발소리만 들려도 성당의 종소리가 더 맑게 울리는 것 같아요.」',
+        monologue: '클레어가 두 손을 모은 채 다정하게 웃으며 내 곁으로 한 걸음 다가선다.'
+      },
+      3: {
+        expression: 'blush',
+        greeting: '「어머나… 당신을 생각하는 것만으로도 기도의 문장이 자꾸 헝클어져 버려요♡」',
+        monologue: '수녀 베일 아래로 살짝 붉어진 클레어의 뺨과 촉촉한 눈빛이 시선을 붙든다.'
+      },
+      4: {
+        expression: 'blush',
+        greeting: '「이제 저의 구원은 교단이 아니라 당신이에요. 절대 다른 곳으로 눈 돌리지 마세요♡」',
+        monologue: '다정함과 집착이 뒤섞인 클레어의 속삭임이 귓가에 선명하게 남는다.'
+      },
+      5: {
+        expression: 'awakened',
+        greeting: '「천국도 지옥도 상관없어요. 당신과 함께라면 저는 기꺼이 달콤한 죄인이 될게요♡」',
+        monologue: '모든 율법을 넘어 나를 선택한 클레어의 눈동자가 찬란하게 빛나고 있다.'
+      }
+    },
     endingTitle: '히로인 트루 엔딩: 성녀의 타락과 구원의 기도',
     endingSubtitle: '클레어와 함께 금단의 성당에서 영원한 안식을 나눈 연인',
     endingProse:
@@ -293,6 +401,33 @@ export const HEROINES = {
     preferredAxis: 'chaos',
     assistName: '황금 연금 비약',
     assistDesc: '전투 지원: 금화 +20G + 힘 +2 + 방어도 +8',
+    affectionLines: {
+      1: {
+        expression: 'smile',
+        greeting: '「어라, 단골 후보님 오셨네? 좋은 물건은 언제나 발 빠른 사람 차지라구~」',
+        monologue: '여우 귀를 쫑긋거리며 주판알을 튕기는 녹티스의 표정에서 상인의 여유가 넘친다.'
+      },
+      2: {
+        expression: 'smile',
+        greeting: '「요즘 넌 왠지 그냥 얼굴만 봐도 기분이 좋아지네. 이거 연금술 부작용인가?」',
+        monologue: '녹티스가 은빛 꼬리를 살짝 흔들며 거리낌 없이 다가온다.'
+      },
+      3: {
+        expression: 'blush',
+        greeting: '「야, 야! 그렇게 빤히 쳐다보면 내 특제 비약이 엉뚱한 색으로 변하잖아…!」',
+        monologue: '장난을 치던 녹티스가 갑자기 말을 더듬으며 여우 귀 끝까지 발그레해진다.'
+      },
+      4: {
+        expression: 'blush',
+        greeting: '「이봐 단장… 나, 네가 위험해질까 봐 밤에도 꼬리를 말고 잠을 못 잔다구…」',
+        monologue: '능글맞은 가면을 벗은 녹티스의 진심 어린 목소리에 마음이 뭉클해진다.'
+      },
+      5: {
+        expression: 'awakened',
+        greeting: '「전 세계 황금을 다 줘도 너랑 같이 웃는 시간과는 안 바꿔. 내 평생의 단골이자 연인이야!」',
+        monologue: '가장 소중한 보물이 무엇인지 깨달은 녹티스의 눈동자가 별빛처럼 반짝인다.'
+      }
+    },
     endingTitle: '히로인 트루 엔딩: 황금 여우와 은화 비의 상단',
     endingSubtitle: '녹티스와 함께 대륙 최고의 길드를 일군 파트너',
     endingProse:
@@ -364,6 +499,33 @@ export const HEROINES = {
     preferredAxis: 'abyss',
     assistName: '왕가의 칙령 · 진홍의 위엄',
     assistDesc: '전투 지원: 적 취약 2턴 부여 + 피해 14 + 방어도 +8',
+    affectionLines: {
+      1: {
+        expression: 'fierce',
+        greeting: '「흥, 짐의 기품을 의심하지 마라. 네가 따라온다면 허락해 주지.」',
+        monologue: '당당한 턱선과 진홍빛 시선 뒤에 오랜 고독을 숨긴 황녀 이졸데의 자존심이 엿보인다.'
+      },
+      2: {
+        expression: 'fierce',
+        greeting: '「…착각하지 마라. 네가 곁에 있으면 조금 덜 심심할 뿐이니까.」',
+        monologue: '말투는 여전히 도도하지만, 이졸데의 목소리에서 경계심이 눈에 띄게 옅어졌다.'
+      },
+      3: {
+        expression: 'blush',
+        greeting: '「무, 무엇을 그렇게 뚫어져라 보느냐! …너, 너랑 있으면 왠지 마음이 놓인단 말이다…」',
+        monologue: '황녀의 체면을 지키려 애쓰면서도 붉어진 얼굴을 감추지 못하는 모습이 귀여웠다.'
+      },
+      4: {
+        expression: 'blush',
+        greeting: '「짐의 곁을 지키는 자는 오직 너뿐이다… 그러니 절대 짐을 두고 먼저 가지 마라.」',
+        monologue: '차갑고 높았던 황녀의 성벽이 내 앞에서만큼은 온전히 녹아내리고 있다.'
+      },
+      5: {
+        expression: 'awakened',
+        greeting: '「왕관보다 빛나는 건 네가 내 곁에서 웃어주는 순간이야. 이졸데의 모든 것을 네게 바친다.」',
+        monologue: '진정한 마음의 왕좌를 내어준 이졸데의 눈빛에 깊은 애정이 담겨 있다.'
+      }
+    },
     endingTitle: '히로인 트루 엔딩: 진홍빛 왕관의 부활',
     endingSubtitle: '이졸데를 진정한 여제로 복위시키고 나란히 옥좌에 오른 부군',
     endingProse:
@@ -434,4 +596,18 @@ export function getHeroine(id) {
 
 export function getAllHeroines() {
   return Object.values(HEROINES);
+}
+
+export function getHeroineAffectionReaction(heroineId, level = 1) {
+  const h = getHeroine(heroineId);
+  const clamped = Math.max(1, Math.min(5, Number(level) || 1));
+  const lines = h.affectionLines || {};
+  return (
+    lines[clamped] ||
+    lines[1] || {
+      expression: 'smile',
+      greeting: `「${h.name}이(가) 당신 곁에서 미소 짓습니다.」`,
+      monologue: `${h.name}의 다정한 기척이 느껴진다.`
+    }
+  );
 }
