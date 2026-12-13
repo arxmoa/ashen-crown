@@ -1,5 +1,6 @@
 import { CLASSES } from '../data/classes.js';
 import { ORIGINS } from '../data/origins.js';
+import { getAllHeroines, getHeroine } from '../data/heroines.js';
 import { getRewardCardPool } from '../data/cards.js';
 import { getRelic, getRandomRelics } from '../data/relics.js';
 import { ACTS, ENDINGS } from '../data/events.js';
@@ -11,22 +12,22 @@ import {
   addCardToDeck,
   upgradeCardInDeck,
   removeCardFromDeck,
-  transmuteCardInDeck,
   addRelic,
   applyAlignment
 } from '../core/run-state.js';
-import { generateActMap, rerollUpcomingNodes } from '../core/map-gen.js';
 import {
-  pickEventForNode,
+  pickEventForChapter,
   isChoiceAvailable,
   resolveEventChoice,
+  getNextBondScene,
+  resolveBondChoice,
   resolveEnding
 } from '../core/narrative.js';
 import {
   initBattle,
   toggleLockDie,
   executeFateGambit,
-  invokeCovenantPower,
+  invokeHeroineAssist,
   playCard,
   endPlayerTurn,
   getBattleOdds,
@@ -41,6 +42,7 @@ import {
 } from '../platform/storage.js';
 import { soundEngine } from '../platform/audio.js';
 import {
+  renderBishoujoSvg,
   renderClassPortraitSvg,
   renderEnemySvg,
   renderDieRuneSvg,
@@ -49,7 +51,7 @@ import {
 
 export function mountApp(root, ambientTheme = { setTheme() {} }) {
   const ui = {
-    screen: 'title', // title | map | battle | reward | event | shrine | shop | camp | ending | defeated
+    screen: 'title', // title | adventure | bond | battle | reward | shop | camp | ending | defeated
     selectedClassId: 'vanguard',
     selectedOriginId: 'fallen_bastard',
     selectedAscension: 0,
@@ -58,11 +60,14 @@ export function mountApp(root, ambientTheme = { setTheme() {} }) {
     run: null,
     rng: null,
     battle: null,
+    isBossFight: false,
     rewardCards: [],
     shopInventory: { cards: [], relics: [], purgeUsed: false },
     currentEvent: null,
     eventResult: null,
-    nodeMessage: '',
+    activeBondHeroineId: null,
+    bondResult: null,
+    hubMessage: '',
     drawerMode: null, // null | 'chronicle' | 'deck' | 'codex'
     shakeTarget: null
   };
@@ -70,7 +75,7 @@ export function mountApp(root, ambientTheme = { setTheme() {} }) {
   function syncEnvironment() {
     if (ui.run) {
       if (!ui.rng) {
-        ui.rng = createRng(`${ui.run.seed}-f${ui.run.floor}-a${ui.run.act}`);
+        ui.rng = createRng(`${ui.run.seed}-t${ui.run.chapterTurn}-a${ui.run.act}`);
       }
       const { order, chaos, abyss } = ui.run.covenant;
       let dominant = 'order';
@@ -90,7 +95,7 @@ export function mountApp(root, ambientTheme = { setTheme() {} }) {
       <header class="top-hud">
         <div class="hud-group">
           <strong>👑 ASHEN CROWN</strong>
-          <span class="hud-pill">${actMeta.name.split(' ')[0]} · ${r.floor + 1}층 (승천 ${r.ascension})</span>
+          <span class="hud-pill">${actMeta.name.split(' ')[0]} · ${r.chapterTurn}/${r.maxTurnsPerAct}장</span>
           <span class="hud-pill hp">❤️ ${r.hp}/${r.maxHp}</span>
           <span class="hud-pill gold">🪙 ${r.gold}G</span>
           <span class="hud-pill gambit">🎲 갬빗 ${r.gambitTokens}/${r.maxGambitTokens}</span>
@@ -116,20 +121,28 @@ export function mountApp(root, ambientTheme = { setTheme() {} }) {
     if (!ui.drawerMode) return '';
     if (ui.drawerMode === 'codex') {
       const codex = loadCodex();
+      const allEndings = [
+        ...Object.values(ENDINGS),
+        ...getAllHeroines().map((h) => ({
+          id: `heroine_${h.id}`,
+          title: h.endingTitle,
+          subtitle: h.endingSubtitle
+        }))
+      ];
       return `
         <section class="drawer-panel">
           <div style="display:flex;justify-content:space-between;align-items:center;">
-            <strong>📖 왕관의 연대기 도감 (완주 ${codex.runsCompleted}회 · 해금 엔딩 ${codex.endings.length}/${Object.keys(ENDINGS).length})</strong>
+            <strong>📖 왕관과 소녀들의 엔딩 도감 (완주 ${codex.runsCompleted}회 · 해금 ${codex.endings.length}/${allEndings.length})</strong>
             <button class="btn btn-sm" data-action="close-drawer">닫기</button>
           </div>
           <div class="class-grid">
-            ${Object.values(ENDINGS)
+            ${allEndings
               .map((end) => {
                 const unlocked = codex.endings.includes(end.id);
                 return `
                   <div class="origin-card ${unlocked ? 'selected' : ''}">
-                    <strong>${unlocked ? `🏆 ${end.title}` : '🔒 미해금 엔딩'}</strong>
-                    <div style="font-size:0.8rem;color:var(--text-secondary);">${unlocked ? end.subtitle : '특정 성약 균형으로 왕좌에 도달하면 해금됩니다.'}</div>
+                    <strong>${unlocked ? `💖 ${end.title}` : '🔒 미해금 엔딩'}</strong>
+                    <div style="font-size:0.8rem;color:var(--text-secondary);">${unlocked ? end.subtitle : '특정 히로인 호감도 Lv.5 또는 성약 결말 달성 시 해금됩니다.'}</div>
                   </div>
                 `;
               })
@@ -198,15 +211,15 @@ export function mountApp(root, ambientTheme = { setTheme() {} }) {
     return `
       <section class="hero-panel">
         <div class="hero-header">
-          <div class="eyebrow">RIFT GAMBIT CHRONICLES · SEQUEL v2.0</div>
-          <h1 class="hero-title">ASHEN CROWN : 잿빛 왕관</h1>
+          <div class="eyebrow">RIFT GAMBIT CHRONICLES · MAIDEN EDITION v3.0</div>
+          <h1 class="hero-title">ASHEN CROWN : 잿빛 왕관과 별빛의 소녀들</h1>
           <p class="hero-subtitle">
-            대균열 봉인 천 년 후, 발렌티아 대륙의 왕좌를 둘러싼 다크 판타지 전략 로그라이트.<br/>
-            계승 직업과 출신 배경을 조합하고, 운명의 룬 주사위와 3축 성약으로 당신만의 연대기를 완성하십시오.
+            오직 매력적인 2D 미소녀 히로인들과 함께 엮어가는 선택지 자유도 중심 다크 판타지 로그라이트.<br/>
+            파트너 히로인을 선택하고, 자유 행동과 인연 대화로 호감도를 쌓아 그녀만의 트루 엔딩에 도달하십시오.
           </p>
         </div>
 
-        <div class="section-label">I. 계승 직업군 선택 (Class)</div>
+        <div class="section-label">I. 메인 파트너 히로인 선택 (Heroine & Deck Archetype)</div>
         <div class="class-grid">
           ${CLASSES.map(
             (cls) => `
@@ -214,22 +227,22 @@ export function mountApp(root, ambientTheme = { setTheme() {} }) {
               <div style="display:flex;gap:12px;align-items:center;">
                 <div class="portrait-frame">${renderClassPortraitSvg(cls.id)}</div>
                 <div>
-                  <div style="display:flex;align-items:center;gap:8px;">
+                  <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
                     <strong>${cls.name}</strong>
                     <span class="hud-pill hp">❤️ ${cls.maxHp}</span>
                   </div>
-                  <div style="font-size:0.8rem;color:var(--accent-gold);margin-top:2px;">${cls.title}</div>
+                  <div style="font-size:0.8rem;color:var(--accent-rose);margin-top:2px;">${cls.title}</div>
                 </div>
               </div>
+              <div style="font-size:0.8rem;color:#fce7f3;font-style:italic;">${cls.quote}</div>
               <p style="font-size:0.82rem;color:var(--text-secondary);">${cls.lore}</p>
               <div style="font-size:0.78rem;color:var(--accent-arcane);">✨ ${cls.passiveName}: ${cls.passiveDesc}</div>
-              <div style="font-size:0.73rem;color:var(--text-muted);">${cls.legacy}</div>
             </article>
           `
           ).join('')}
         </div>
 
-        <div class="section-label">II. 출신 배경 선택 (Origin — 고유 서사 플래그 및 이벤트 해금)</div>
+        <div class="section-label">II. 지휘관 출신 배경 선택 (Origin — 고유 서사 플래그 및 히로인 대화 해금)</div>
         <div class="origin-grid">
           ${ORIGINS.map(
             (orig) => `
@@ -268,13 +281,13 @@ export function mountApp(root, ambientTheme = { setTheme() {} }) {
           </label>
 
           <input class="seed-input" id="seed-field" value="${ui.seedInput}" placeholder="연대기 시드" />
-          <button class="btn btn-primary" data-action="start-new-run">⚔️ 새 연대기 출정</button>
+          <button class="btn btn-primary" data-action="start-new-run">💖 소녀들과 출정하기</button>
           ${
             saved
-              ? `<button class="btn btn-gambit" data-action="continue-run">▶️ 이어하기 (${saved.act}막 ${saved.floor + 1}층)</button>`
+              ? `<button class="btn btn-rose" data-action="continue-run">▶️ 이어하기 (${saved.act}막 ${saved.chapterTurn}장)</button>`
               : ''
           }
-          <button class="btn" data-action="toggle-drawer" data-drawer="codex">📖 엔딩 도감 (${codex.endings.length}/${Object.keys(ENDINGS).length})</button>
+          <button class="btn" data-action="toggle-drawer" data-drawer="codex">📖 엔딩 도감 (${codex.endings.length})</button>
           <button class="btn" data-action="toggle-bgm">${soundEngine.bgmActive ? '🎵 BGM 끄기' : '🎵 BGM 켜기'}</button>
         </div>
         ${renderDrawer()}
@@ -282,111 +295,244 @@ export function mountApp(root, ambientTheme = { setTheme() {} }) {
     `;
   }
 
-  function getAvailableNodeIds(run) {
-    if (!run.currentNodeId) {
-      return run.map[0].map((n) => n.id);
+  function advanceChapterTurn() {
+    const r = ui.run;
+    ui.hubMessage = '';
+    ui.eventResult = null;
+    ui.bondResult = null;
+
+    if (ui.isBossFight) {
+      ui.isBossFight = false;
+      if (r.act < 3) {
+        r.act += 1;
+        r.chapterTurn = 1;
+        r.hp = Math.min(r.maxHp, r.hp + 20);
+        r.chronicleLog.push(`[${r.act}막 진입] 새로운 무대에 도착해 체력 20을 회복했습니다.`);
+        ui.currentEvent = pickEventForChapter(ui.rng, r);
+        saveRun(r);
+        ui.screen = 'adventure';
+      } else {
+        const ending = resolveEnding(r);
+        recordEndingUnlock(ending.id);
+        clearRun();
+        ui.screen = 'ending';
+      }
+      render();
+      return;
     }
-    for (const row of run.map) {
-      const found = row.find((n) => n.id === run.currentNodeId);
-      if (found) return found.nextIds;
-    }
-    return [];
+
+    r.chapterTurn = Math.min(r.maxTurnsPerAct, r.chapterTurn + 1);
+    ui.currentEvent = pickEventForChapter(ui.rng, r);
+    saveRun(r);
+    ui.screen = 'adventure';
+    render();
   }
 
-  function renderMapSvgEdges(map, availableIds, visitedIds) {
-    // Compute normalized coordinates (0..1000 width, 0..520 height) matching flex-direction: column-reverse
-    const totalFloors = map.length;
-    const width = 1000;
-    const height = 520;
-    const pos = {};
-
-    map.forEach((row, fIdx) => {
-      const y = height - 45 - (fIdx / (totalFloors - 1)) * (height - 90);
-      row.forEach((node, idx) => {
-        const x = ((idx + 0.5) / row.length) * width;
-        pos[node.id] = { x, y };
-      });
-    });
-
-    const lines = [];
-    map.forEach((row) => {
-      row.forEach((node) => {
-        const from = pos[node.id];
-        if (!from) return;
-        node.nextIds.forEach((nextId) => {
-          const to = pos[nextId];
-          if (!to) return;
-          const active = availableIds.includes(nextId) && (visitedIds.includes(node.id) || !ui.run.currentNodeId);
-          const stroke = active ? '#f7dc94' : 'rgba(212, 168, 83, 0.22)';
-          const dash = active ? '' : 'stroke-dasharray="5 5"';
-          const midY = (from.y + to.y) / 2;
-          lines.push(
-            `<path d="M ${from.x} ${from.y} C ${from.x} ${midY}, ${to.x} ${midY}, ${to.x} ${to.y}" stroke="${stroke}" stroke-width="${active ? 2.6 : 1.5}" ${dash} fill="none" />`
-          );
-        });
-      });
-    });
-
-    return `<svg class="map-svg-edges" viewBox="0 0 ${width} ${height}" preserveAspectRatio="none">${lines.join('')}</svg>`;
-  }
-
-  function renderMap() {
+  function renderAdventureHub() {
     const r = ui.run;
     const actMeta = ACTS.find((a) => a.act === r.act) || ACTS[0];
-    const availIds = getAvailableNodeIds(r);
-    const canScout = r.floor < 5 && (r.gambitTokens > 0 || r.gold >= 15);
+    if (!ui.currentEvent) {
+      ui.currentEvent = pickEventForChapter(ui.rng, r);
+    }
+    const ev = ui.currentEvent;
+    const speaker = getHeroine(ev.speakerId || r.heroineId);
+    const isBossReady = r.chapterTurn >= r.maxTurnsPerAct;
+    const canEarlyBoss = r.chapterTurn >= 4;
 
     return `
       ${renderTopHud()}
-      <section class="map-board">
-        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
-          <div>
-            <div class="eyebrow">${actMeta.name}</div>
-            <p style="font-size:0.86rem;color:var(--text-secondary);">${actMeta.subtitle}</p>
+      ${ui.hubMessage ? `<div class="fx-banner">${ui.hubMessage}</div>` : ''}
+
+      <div class="hub-grid">
+        <!-- Left: Visual Novel Narrative Event & Branching Choices -->
+        <section class="chronicle-panel">
+          <div class="scene-banner">${renderEventSceneSvg(ev.scene)}</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+            <span class="eyebrow">${actMeta.name} · 제 ${r.chapterTurn}장</span>
+            ${
+              isBossReady
+                ? `<span class="hud-pill affection">👑 막의 군주 결전 개방!</span>`
+                : `<span style="font-size:0.78rem;color:var(--text-muted);">결전까지 ${r.maxTurnsPerAct - r.chapterTurn}장 남음</span>`
+            }
           </div>
-          <button class="btn btn-gambit btn-sm" data-action="scout-map" ${canScout ? '' : 'disabled'}>
-            🧭 경로 정찰 (다음 층 노드 재편성 · 갬빗 1 또는 15G)
-          </button>
-        </div>
 
-        ${ui.nodeMessage ? `<div class="fx-banner">${ui.nodeMessage}</div>` : ''}
+          <h2 class="chronicle-title">${ev.title}</h2>
 
-        <div class="relic-strip">
-          ${r.relics
-            .map((rid) => {
-              const rel = getRelic(rid);
-              return rel ? `<span class="relic-badge" title="${rel.lore}">🏺 ${rel.name} (${rel.desc})</span>` : '';
-            })
-            .join('')}
-        </div>
+          <div class="vn-dialogue-stage">
+            <div class="vn-stage-portrait">${renderBishoujoSvg(speaker.id, ev.expression || 'smile')}</div>
+            <div style="flex:1;">
+              <div class="speaker-badge">💖 ${speaker.name} · ${speaker.title}</div>
+              <p class="chronicle-prose">${ev.prose}</p>
+              ${ev.quote ? `<div class="quote-callout">${ev.quote}</div>` : ''}
+            </div>
+          </div>
 
-        <div class="map-graph-wrap">
-          ${renderMapSvgEdges(r.map, availIds, r.visitedNodeIds)}
-          <div class="map-floors">
-            ${r.map
-              .map(
-                (row, fIdx) => `
-              <div class="map-floor-row">
-                ${row
-                  .map((node) => {
-                    const isAvail = availIds.includes(node.id);
-                    const isVisited = r.visitedNodeIds.includes(node.id);
-                    return `
-                      <button
-                        class="map-node ${isAvail ? 'available' : ''} ${isVisited ? 'visited' : ''}"
-                        ${isAvail ? `data-action="enter-node" data-node-id="${node.id}"` : 'disabled'}
-                      >
-                        <div style="font-size:1.15rem;">${node.icon}</div>
-                        <strong>${fIdx + 1}층 · ${node.label}</strong>
-                      </button>
-                    `;
-                  })
-                  .join('')}
-              </div>
-            `
-              )
+          ${
+            !ui.eventResult
+              ? `<div class="choice-list">
+                  ${ev.choices
+                    .map((c, idx) => {
+                      const available = isChoiceAvailable(r, c);
+                      const covText = c.covenant
+                        ? Object.entries(c.covenant)
+                            .map(([k, v]) => `${k === 'order' ? '질서' : k === 'chaos' ? '혼돈' : '심연'} +${v}`)
+                            .join(', ')
+                        : '';
+                      return `
+                        <button class="choice-btn" ${available ? `data-action="choose-event" data-choice-idx="${idx}"` : 'disabled'}>
+                          <strong>${c.label}</strong>
+                          <span class="choice-meta">${covText ? `성약: ${covText}` : '자유 선택지'}${!available ? ' · [조건 미충족]' : ''}</span>
+                        </button>
+                      `;
+                    })
+                    .join('')}
+                </div>`
+              : `<div class="outcome-box">
+                  ${
+                    ui.eventResult.rolledDice
+                      ? `<div class="dice-tray" style="margin-bottom:10px;">
+                          ${ui.eventResult.rolledDice
+                            .map(
+                              (d) => `<div class="fate-die rune-${d.rune}" style="width:52px;height:52px;cursor:default;">
+                                  ${renderDieRuneSvg(d.rune)}
+                                  <span class="die-val" style="font-size:0.95rem;">${d.value}</span>
+                                </div>`
+                            )
+                            .join('')}
+                        </div>`
+                      : ''
+                  }
+                  <p style="margin-bottom:6px;">${ui.eventResult.narrative}</p>
+                  <strong>결과: ${ui.eventResult.summary}</strong>
+                </div>
+                <div>
+                  <button class="btn btn-primary" data-action="next-chapter-turn">다음 장으로 진행 ➡️</button>
+                </div>`
+          }
+
+          <!-- Free Exploration & Tactical Action Bar (No rigid path restrictions!) -->
+          <div class="free-actions-bar">
+            <button class="btn btn-primary" data-action="start-duel" data-tier="normal">
+              ⚔️ 라이벌 결투 출격 (전술 보상)
+            </button>
+            <button class="btn btn-abyss" data-action="start-duel" data-tier="elite">
+              💀 정예 미소녀 결투 (고급 성물)
+            </button>
+            <button class="btn btn-gambit" data-action="open-shop">
+              ⚖️ 녹티스의 암시장 (상시 이용)
+            </button>
+            <button class="btn" data-action="open-camp">
+              🏕️ 야영 및 카드 단련
+            </button>
+            ${
+              canEarlyBoss
+                ? `<button class="btn btn-rose" data-action="start-duel" data-tier="boss">
+                    👑 ${r.act}막 군주 결전 돌입!
+                  </button>`
+                : ''
+            }
+          </div>
+        </section>
+
+        <!-- Right: Heroine Affection & Bond Dialogue Roster -->
+        <aside class="chronicle-panel">
+          <div>
+            <div class="eyebrow">HEROINE BONDS & ASSIST</div>
+            <h3 style="font-family:var(--font-serif);color:var(--accent-gold-bright);font-size:1.15rem;">
+              💖 동행 히로인 인연 (호감도 Lv.5 달성 시 개별 트루 엔딩)
+            </h3>
+            <p style="font-size:0.8rem;color:var(--text-secondary);margin-top:4px;">
+              호감도 <strong>Lv.2 이상</strong> 달성 시 전투 중 <strong>합동 지원기</strong>를 소환할 수 있습니다.
+            </p>
+          </div>
+
+          <div class="companion-list">
+            ${getAllHeroines()
+              .map((h) => {
+                const lv = r.affection[h.id] || 1;
+                const nextScene = getNextBondScene(r, h.id);
+                const hearts = '♥'.repeat(lv) + '♡'.repeat(Math.max(0, 5 - lv));
+                return `
+                  <div class="companion-card">
+                    <div style="display:flex;align-items:center;gap:10px;">
+                      <div class="portrait-frame sm">${renderBishoujoSvg(h.id, lv >= 3 ? 'blush' : 'smile')}</div>
+                      <div>
+                        <div style="display:flex;align-items:center;gap:6px;">
+                          <strong>${h.name}</strong>
+                          <span style="color:var(--accent-rose);font-size:0.82rem;letter-spacing:1px;">${hearts}</span>
+                        </div>
+                        <div style="font-size:0.75rem;color:var(--text-secondary);">${h.title}</div>
+                        <div style="font-size:0.72rem;color:var(--accent-arcane);">${lv >= 2 ? `✨ ${h.assistName} 해금됨` : '🔒 호감 Lv.2에 지원기 해금'}</div>
+                      </div>
+                    </div>
+                    <button
+                      class="btn btn-rose btn-sm"
+                      data-action="open-bond"
+                      data-heroine-id="${h.id}"
+                      ${nextScene ? '' : 'disabled'}
+                    >
+                      ${nextScene ? '💬 인연 대화' : '✨ 인연 완료'}
+                    </button>
+                  </div>
+                `;
+              })
               .join('')}
           </div>
+
+          <div class="relic-strip">
+            ${r.relics
+              .map((rid) => {
+                const rel = getRelic(rid);
+                return rel ? `<span class="relic-badge" title="${rel.lore}">🏺 ${rel.name}</span>` : '';
+              })
+              .join('')}
+          </div>
+        </aside>
+      </div>
+    `;
+  }
+
+  function renderBondScene() {
+    const r = ui.run;
+    const h = getHeroine(ui.activeBondHeroineId);
+    const scene = getNextBondScene(r, h.id) || h.bondScenes[h.bondScenes.length - 1];
+
+    return `
+      ${renderTopHud()}
+      <section class="chronicle-panel">
+        <div class="eyebrow">HEROINE BOND EVENT · ${h.name}</div>
+        <h2 class="chronicle-title">💖 ${scene.title}</h2>
+
+        <div class="vn-dialogue-stage">
+          <div class="vn-stage-portrait">${renderBishoujoSvg(h.id, scene.expression || 'blush')}</div>
+          <div style="flex:1;">
+            <div class="speaker-badge">💖 ${h.name} (현재 호감도 Lv.${r.affection[h.id] || 1}/5)</div>
+            <p class="chronicle-prose">${scene.prose}</p>
+            <div class="quote-callout">${scene.quote}</div>
+          </div>
+        </div>
+
+        ${
+          !ui.bondResult
+            ? `<div class="choice-list">
+                ${scene.choices
+                  .map(
+                    (c, idx) => `
+                  <button class="choice-btn" data-action="choose-bond" data-stage="${scene.stage}" data-choice-idx="${idx}">
+                    <strong>${c.label}</strong>
+                  </button>
+                `
+                  )
+                  .join('')}
+              </div>`
+            : `<div class="outcome-box">
+                <p style="margin-bottom:6px;font-style:italic;color:#fce7f3;">${ui.bondResult.reply}</p>
+                <strong>${ui.bondResult.summary}</strong>
+              </div>`
+        }
+
+        <div>
+          <button class="btn btn-primary" data-action="return-adventure">거점으로 돌아가기 ➡️</button>
         </div>
       </section>
     `;
@@ -402,7 +548,7 @@ export function mountApp(root, ambientTheme = { setTheme() {} }) {
     const playerPct = Math.max(0, Math.round((r.hp / r.maxHp) * 100));
     const isOverload = r.modifier === 'fate_overload';
 
-    const invocableAxes = ['order', 'chaos', 'abyss'].filter((ax) => (r.covenant[ax] || 0) >= 3);
+    const readyHeroines = getAllHeroines().filter((h) => (r.affection[h.id] || 0) >= 2);
 
     return `
       ${renderTopHud()}
@@ -415,7 +561,7 @@ export function mountApp(root, ambientTheme = { setTheme() {} }) {
               <div class="portrait-frame">${renderClassPortraitSvg(r.classId)}</div>
               <div style="flex:1;">
                 <div style="display:flex;justify-content:space-between;align-items:center;">
-                  <strong>🛡️ ${r.className} (턴 ${b.turns})</strong>
+                  <strong>💖 ${r.className} (턴 ${b.turns})</strong>
                   <span class="hud-pill">⚡ AP ${b.player.ap}/${b.player.maxAp}</span>
                 </div>
                 <div class="hp-track" style="margin:7px 0;"><div class="hp-fill player" style="width:${playerPct}%"></div></div>
@@ -428,18 +574,12 @@ export function mountApp(root, ambientTheme = { setTheme() {} }) {
             </div>
 
             ${
-              invocableAxes.length > 0
+              readyHeroines.length > 0
                 ? `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;">
-                    ${invocableAxes
-                      .map((ax) => {
-                        const label =
-                          ax === 'order'
-                            ? '☀️ 질서 권능 (방어+16)'
-                            : ax === 'chaos'
-                            ? '🌀 혼돈 권능 (재굴림+2드로우)'
-                            : '🌑 심연 권능 (18피해+7흡혈)';
-                        return `<button class="btn btn-abyss btn-sm" data-action="invoke-covenant" data-axis="${ax}" ${b.player.invocationUsed ? 'disabled' : ''}>⚡ ${label}</button>`;
-                      })
+                    ${readyHeroines
+                      .map(
+                        (h) => `<button class="btn btn-rose btn-sm" data-action="invoke-assist" data-heroine-id="${h.id}" ${b.player.assistUsed ? 'disabled' : ''} title="${h.assistDesc}">💖 ${h.name} 지원 (${h.assistName})</button>`
+                      )
                       .join('')}
                   </div>`
                 : ''
@@ -451,7 +591,7 @@ export function mountApp(root, ambientTheme = { setTheme() {} }) {
               <div class="enemy-art-box">${renderEnemySvg(enemy.id, enemy.tier)}</div>
               <div style="flex:1;">
                 <div style="display:flex;justify-content:space-between;align-items:center;">
-                  <strong>👹 ${enemy.name}</strong>
+                  <strong>⚔️ ${enemy.name}</strong>
                   <span style="font-size:0.78rem;color:var(--text-muted);">보상 ${enemy.goldReward}G</span>
                 </div>
                 <div class="hp-track" style="margin:7px 0;"><div class="hp-fill" style="width:${enemyPct}%"></div></div>
@@ -464,7 +604,7 @@ export function mountApp(root, ambientTheme = { setTheme() {} }) {
                 </div>
               </div>
             </div>
-            <div class="intent-box">다음 적 의도: <strong>${intent.label}</strong></div>
+            <div class="intent-box">다음 상대 행동: <strong>${intent.label}</strong></div>
           </div>
         </div>
 
@@ -552,8 +692,8 @@ export function mountApp(root, ambientTheme = { setTheme() {} }) {
     return `
       ${renderTopHud()}
       <section class="chronicle-panel">
-        <h2 class="chronicle-title">🏆 전리품 전술 카드 선택</h2>
-        <p style="color:var(--text-secondary);font-size:0.9rem;">전투에서 승리했습니다. 연대기 덱에 편입할 카드 1장을 선택하십시오.</p>
+        <h2 class="chronicle-title">🏆 결투 승리 전리품 선택</h2>
+        <p style="color:var(--text-secondary);font-size:0.9rem;">상대 히로인과의 결투에서 승리했습니다! 덱에 편입할 전술 카드 1장을 선택하십시오.</p>
         <div class="hand-grid">
           ${ui.rewardCards
             .map(
@@ -573,64 +713,8 @@ export function mountApp(root, ambientTheme = { setTheme() {} }) {
             .join('')}
         </div>
         <div>
-          <button class="btn" data-action="skip-reward">건너뛰고 금화 +18G 획득</button>
+          <button class="btn" data-action="skip-reward">건너뛰고 금화 +20G 획득</button>
         </div>
-      </section>
-    `;
-  }
-
-  function renderEvent() {
-    const ev = ui.currentEvent;
-    return `
-      ${renderTopHud()}
-      <section class="chronicle-panel">
-        <div class="scene-banner">${renderEventSceneSvg(ev.scene)}</div>
-        <div class="eyebrow">CHRONICLE ENCOUNTER</div>
-        <h2 class="chronicle-title">📜 ${ev.title}</h2>
-        <p class="chronicle-prose">${ev.prose}</p>
-
-        ${
-          !ui.eventResult
-            ? `<div class="choice-list">
-                ${ev.choices
-                  .map((c, idx) => {
-                    const available = isChoiceAvailable(ui.run, c);
-                    const covText = c.covenant
-                      ? Object.entries(c.covenant)
-                          .map(([k, v]) => `${k === 'order' ? '질서' : k === 'chaos' ? '혼돈' : '심연'} +${v}`)
-                          .join(', ')
-                      : '';
-                    return `
-                      <button class="choice-btn" ${available ? `data-action="choose-event" data-choice-idx="${idx}"` : 'disabled'}>
-                        <strong>${c.label}</strong>
-                        <span class="choice-meta">성약 변화: ${covText || '없음'}${!available ? ' · [조건 미충족]' : ''}</span>
-                      </button>
-                    `;
-                  })
-                  .join('')}
-              </div>`
-            : `<div class="outcome-box">
-                ${
-                  ui.eventResult.rolledDice
-                    ? `<div class="dice-tray" style="margin-bottom:10px;">
-                        ${ui.eventResult.rolledDice
-                          .map(
-                            (d) => `<div class="fate-die rune-${d.rune}" style="width:52px;height:52px;cursor:default;">
-                                ${renderDieRuneSvg(d.rune)}
-                                <span class="die-val" style="font-size:0.95rem;">${d.value}</span>
-                              </div>`
-                          )
-                          .join('')}
-                      </div>`
-                    : ''
-                }
-                <p style="margin-bottom:6px;">${ui.eventResult.narrative}</p>
-                <strong>결과: ${ui.eventResult.summary}</strong>
-              </div>
-              <div>
-                <button class="btn btn-primary" data-action="advance-after-node">여정 계속하기 ➡️</button>
-              </div>`
-        }
       </section>
     `;
   }
@@ -643,10 +727,15 @@ export function mountApp(root, ambientTheme = { setTheme() {} }) {
     return `
       ${renderTopHud()}
       <section class="chronicle-panel">
-        <div class="eyebrow">ROAMING BLACK MARKET</div>
-        <h2 class="chronicle-title">⚖️ 방랑 암시장 & 룬 대장간</h2>
-        <p style="color:var(--text-secondary);font-size:0.9rem;">금화를 사용해 원하는 카드나 성물을 구매하고, 불필요한 카드를 소각하거나 변이시킬 수 있습니다.</p>
-        ${ui.nodeMessage ? `<div class="outcome-box"><strong>${ui.nodeMessage}</strong></div>` : ''}
+        <div class="vn-dialogue-stage">
+          <div class="vn-stage-portrait">${renderBishoujoSvg('noctis', 'smile')}</div>
+          <div style="flex:1;">
+            <div class="speaker-badge">💖 녹티스 · 방랑 암시장의 여우귀 상인</div>
+            <h2 class="chronicle-title">⚖️ 녹티스의 비밀 상점 & 기억 소각로</h2>
+            <p class="quote-callout">「어서 와 단장~ 오늘도 진귀한 성물이랑 마도서를 잔뜩 챙겨왔어! 마음껏 골라봐!」</p>
+          </div>
+        </div>
+        ${ui.hubMessage ? `<div class="outcome-box"><strong>${ui.hubMessage}</strong></div>` : ''}
 
         <div class="section-label">판매 중인 전술 카드</div>
         <div class="hand-grid">
@@ -670,7 +759,7 @@ export function mountApp(root, ambientTheme = { setTheme() {} }) {
             .join('')}
         </div>
 
-        <div class="section-label">판매 중인 고대 성물 & 덱 정화 서비스</div>
+        <div class="section-label">고대 성물 & 덱 정화 서비스</div>
         <div class="choice-list">
           ${ui.shopInventory.relics
             .map((item, idx) => {
@@ -686,37 +775,13 @@ export function mountApp(root, ambientTheme = { setTheme() {} }) {
             .join('')}
 
           <button class="choice-btn" ${ui.shopInventory.purgeUsed || r.gold < purgeCost || r.deck.length <= 5 ? 'disabled' : 'data-action="shop-purge-weakest"'}>
-            <strong>🔥 기억 소각 (덱에서 저주 또는 가장 약한 카드 1장 영구 제거) — ${ui.shopInventory.purgeUsed ? '이용 완료' : `${purgeCost}G`}</strong>
-            <span class="choice-meta">덱 압축으로 핵심 콤보 카드의 드로우 확률을 높입니다.</span>
+            <strong>🔥 기억 소각 (저주 또는 약한 카드 1장 영구 제거) — ${ui.shopInventory.purgeUsed ? '이용 완료' : `${purgeCost}G`}</strong>
+            <span class="choice-meta">덱을 압축해 핵심 콤보 카드의 드로우 확률을 높입니다.</span>
           </button>
         </div>
 
         <div>
-          <button class="btn btn-primary" data-action="advance-after-node">암시장 떠나기 ➡️</button>
-        </div>
-      </section>
-    `;
-  }
-
-  function renderShrine() {
-    return `
-      ${renderTopHud()}
-      <section class="chronicle-panel">
-        <div class="scene-banner">${renderEventSceneSvg('altar')}</div>
-        <div class="eyebrow">ALTAR OF PROBABILITY</div>
-        <h2 class="chronicle-title">🎲 운명의 제단: 확률의 저울</h2>
-        <p class="chronicle-prose">고대 룬 주사위가 허공에서 회전합니다. 금화를 바쳐 성물을 얻거나, 확률의 시험에 응하십시오.</p>
-        ${ui.nodeMessage ? `<div class="outcome-box"><strong>${ui.nodeMessage}</strong></div>` : ''}
-        <div class="choice-list">
-          <button class="choice-btn" data-action="shrine-gamble" ${ui.nodeMessage ? 'disabled' : ''}>
-            <strong>[확률 도박] 55% 확률로 희귀 유물 획득 / 45% 확률로 체력 10 피해 (혼돈 +2)</strong>
-          </button>
-          <button class="choice-btn" data-action="shrine-offer" ${ui.nodeMessage || ui.run.gold < 40 ? 'disabled' : ''}>
-            <strong>[질서의 봉헌] 금화 40G를 바치고 갬빗 토큰 +2 & 질서 +2 획득</strong>
-          </button>
-        </div>
-        <div>
-          <button class="btn btn-primary" data-action="advance-after-node">지도 복귀 ➡️</button>
+          <button class="btn btn-primary" data-action="return-adventure">거점으로 돌아가기 ➡️</button>
         </div>
       </section>
     `;
@@ -727,19 +792,16 @@ export function mountApp(root, ambientTheme = { setTheme() {} }) {
     return `
       ${renderTopHud()}
       <section class="chronicle-panel">
-        <div class="eyebrow">CITADEL BIVOUAC</div>
-        <h2 class="chronicle-title">🏕️ 성채 야영지 (자유 행동 1회)</h2>
-        <p style="color:var(--text-secondary);">다음 전투를 대비해 휴식, 단련, 성약 명상, 또는 폐허 수색 중 원하는 행동을 선택하십시오.</p>
-        ${ui.nodeMessage ? `<div class="outcome-box"><strong>${ui.nodeMessage}</strong></div>` : ''}
+        <div class="eyebrow">STARLIGHT BIVOUAC</div>
+        <h2 class="chronicle-title">🏕️ 별빛 야영지 (자유 정비)</h2>
+        <p style="color:var(--text-secondary);">휴식, 성약 명상, 또는 카드 단련 중 하나를 선택하면 다음 장으로 진행합니다.</p>
+        ${ui.hubMessage ? `<div class="outcome-box"><strong>${ui.hubMessage}</strong></div>` : ''}
         <div style="display:flex;gap:10px;flex-wrap:wrap;">
-          <button class="btn btn-primary" data-action="camp-rest" ${ui.nodeMessage ? 'disabled' : ''}>
+          <button class="btn btn-primary" data-action="camp-rest" ${ui.hubMessage ? 'disabled' : ''}>
             🔥 휴식 (최대 체력의 35% 회복: +${Math.round(r.maxHp * 0.35)})
           </button>
-          <button class="btn btn-gambit" data-action="camp-meditate" ${ui.nodeMessage ? 'disabled' : ''}>
+          <button class="btn btn-gambit" data-action="camp-meditate" ${ui.hubMessage ? 'disabled' : ''}>
             🧘 성약 명상 (갬빗 토큰 +1 & 가장 낮은 성약 축 +2)
-          </button>
-          <button class="btn" data-action="camp-scavenge" ${ui.nodeMessage ? 'disabled' : ''}>
-            🔍 폐허 수색 (60% 확률로 금화 45G 획득)
           </button>
         </div>
         <div>
@@ -749,7 +811,7 @@ export function mountApp(root, ambientTheme = { setTheme() {} }) {
               .filter((c) => !c.upgraded && c.type !== 'curse')
               .map(
                 (c) => `
-                <article class="tactical-card ${ui.nodeMessage ? 'unplayable' : ''}" ${ui.nodeMessage ? '' : `data-action="camp-upgrade" data-card-uid="${c.uid}"`}>
+                <article class="tactical-card ${ui.hubMessage ? 'unplayable' : ''}" ${ui.hubMessage ? '' : `data-action="camp-upgrade" data-card-uid="${c.uid}"`}>
                   <div class="card-header">
                     <strong>${c.name}</strong>
                     <span class="card-cost">${c.cost}</span>
@@ -762,7 +824,7 @@ export function mountApp(root, ambientTheme = { setTheme() {} }) {
           </div>
         </div>
         <div>
-          <button class="btn" data-action="advance-after-node">여정 계속하기 ➡️</button>
+          <button class="btn btn-primary" data-action="next-chapter-turn">다음 장으로 진행 ➡️</button>
         </div>
       </section>
     `;
@@ -775,16 +837,20 @@ export function mountApp(root, ambientTheme = { setTheme() {} }) {
       <section class="chronicle-panel">
         <div class="scene-banner">${renderEventSceneSvg('throne')}</div>
         <div class="eyebrow">CHRONICLE COMPLETED · SEED ${r.seed}</div>
-        <h1 class="hero-title">${ending.title}</h1>
-        <div style="color:var(--accent-gold);font-weight:700;">${ending.subtitle}</div>
-        <p class="chronicle-prose">${ending.prose}</p>
+        <div class="vn-dialogue-stage">
+          <div class="vn-stage-portrait">${renderBishoujoSvg(ending.portraitId || 'elysia', 'blush')}</div>
+          <div style="flex:1;">
+            <h1 class="hero-title" style="font-size:1.85rem;">${ending.title}</h1>
+            <div style="color:var(--accent-rose);font-weight:700;margin-bottom:8px;">${ending.subtitle}</div>
+            <p class="chronicle-prose">${ending.prose}</p>
+          </div>
+        </div>
         <div class="hud-group">
           <span class="cov-tag cov-order">최종 질서: ${r.covenant.order}</span>
           <span class="cov-tag cov-chaos">최종 혼돈: ${r.covenant.chaos}</span>
           <span class="cov-tag cov-abyss">최종 심연: ${r.covenant.abyss}</span>
-          <span class="hud-pill">승리 전투: ${r.stats.battlesWon}회</span>
+          <span class="hud-pill">결투 승리: ${r.stats.battlesWon}회</span>
           <span class="hud-pill">치명타: ${r.stats.critsLanded}회</span>
-          <span class="hud-pill">갬빗 성공: ${r.stats.gambitsWon}/${r.stats.gambitsAttempted}</span>
         </div>
         <div>
           <button class="btn btn-primary" data-action="restart-fresh">👑 새로운 연대기 시작</button>
@@ -800,42 +866,13 @@ export function mountApp(root, ambientTheme = { setTheme() {} }) {
         <div class="eyebrow">FALLEN IN THE ASHES</div>
         <h1 class="hero-title" style="color:var(--accent-crimson);">잿빛 침묵 속에 쓰러지다</h1>
         <p class="chronicle-prose">
-          ${r.act}막 ${r.floor + 1}층에서 당신의 불꽃이 꺼졌습니다. 그러나 대균열의 기록은 사라지지 않고 다음 계승자를 기다립니다.
+          ${r.act}막 ${r.chapterTurn}장에서 여정이 중단되었습니다. 소녀들은 당신의 재기를 기다리고 있습니다.
         </p>
         <div>
           <button class="btn btn-primary" data-action="restart-fresh">🔄 다시 도전하기</button>
         </div>
       </section>
     `;
-  }
-
-  function advanceAfterNode() {
-    const r = ui.run;
-    ui.nodeMessage = '';
-    const currentNode = r.map.flat().find((n) => n.id === r.currentNodeId);
-    if (currentNode && currentNode.type === 'boss') {
-      if (r.act < 3) {
-        r.act += 1;
-        r.floor = 0;
-        r.currentNodeId = null;
-        r.visitedNodeIds = [];
-        r.map = generateActMap(ui.rng, r.act);
-        r.hp = Math.min(r.maxHp, r.hp + 20);
-        r.chronicleLog.push(`[${r.act}막 진입] 새로운 영역에 도달해 체력 20을 회복했습니다.`);
-        saveRun(r);
-        ui.screen = 'map';
-      } else {
-        const ending = resolveEnding(r);
-        recordEndingUnlock(ending.id);
-        clearRun();
-        ui.screen = 'ending';
-      }
-    } else {
-      r.floor += 1;
-      saveRun(r);
-      ui.screen = 'map';
-    }
-    render();
   }
 
   function triggerShake(target) {
@@ -849,8 +886,11 @@ export function mountApp(root, ambientTheme = { setTheme() {} }) {
     syncEnvironment();
     let html = '';
     switch (ui.screen) {
-      case 'map':
-        html = renderMap();
+      case 'adventure':
+        html = renderAdventureHub();
+        break;
+      case 'bond':
+        html = renderBondScene();
         break;
       case 'battle':
         html = renderBattle();
@@ -858,14 +898,8 @@ export function mountApp(root, ambientTheme = { setTheme() {} }) {
       case 'reward':
         html = renderReward();
         break;
-      case 'event':
-        html = renderEvent();
-        break;
       case 'shop':
         html = renderShop();
-        break;
-      case 'shrine':
-        html = renderShrine();
         break;
       case 'camp':
         html = renderCamp();
@@ -914,17 +948,21 @@ export function mountApp(root, ambientTheme = { setTheme() {} }) {
         ascension: ui.selectedAscension,
         modifier: ui.selectedModifier
       });
+      ui.currentEvent = pickEventForChapter(ui.rng, ui.run);
+      ui.eventResult = null;
+      ui.hubMessage = '';
       saveRun(ui.run);
-      ui.nodeMessage = '';
-      ui.screen = 'map';
+      ui.screen = 'adventure';
       render();
     } else if (action === 'continue-run') {
       soundEngine.playClick();
       const saved = loadRun();
       if (saved) {
         ui.run = saved;
-        ui.rng = createRng(`${saved.seed}-resume-${saved.floor}`);
-        ui.screen = 'map';
+        ui.rng = createRng(`${saved.seed}-resume-${saved.chapterTurn}`);
+        ui.currentEvent = pickEventForChapter(ui.rng, ui.run);
+        ui.eventResult = null;
+        ui.screen = 'adventure';
         render();
       }
     } else if (action === 'toggle-mute') {
@@ -947,56 +985,61 @@ export function mountApp(root, ambientTheme = { setTheme() {} }) {
       ui.drawerMode = null;
       ui.screen = 'title';
       render();
-    } else if (action === 'scout-map') {
+    } else if (action === 'choose-event') {
       soundEngine.playDiceRoll();
-      if (ui.run.gambitTokens > 0) {
-        ui.run.gambitTokens -= 1;
-      } else if (ui.run.gold >= 15) {
-        ui.run.gold -= 15;
-      } else {
-        return;
-      }
-      rerollUpcomingNodes(ui.rng, ui.run);
-      ui.nodeMessage = '🧭 정찰 완료: 다음 층의 경로 노드들이 새로운 운명으로 재편성되었습니다!';
+      const idx = Number(target.dataset.choiceIdx);
+      ui.eventResult = resolveEventChoice(ui.rng, ui.run, ui.currentEvent, idx);
       saveRun(ui.run);
       render();
-    } else if (action === 'enter-node') {
+    } else if (action === 'open-bond') {
       soundEngine.playClick();
-      ui.nodeMessage = '';
-      ui.drawerMode = null;
-      const nodeId = target.dataset.nodeId;
-      const node = ui.run.map.flat().find((n) => n.id === nodeId);
-      if (!node) return;
-      ui.run.currentNodeId = node.id;
-      ui.run.visitedNodeIds.push(node.id);
+      ui.activeBondHeroineId = target.dataset.heroineId;
+      ui.bondResult = null;
+      ui.screen = 'bond';
+      render();
+    } else if (action === 'choose-bond') {
+      soundEngine.playGambitWin();
+      const stage = Number(target.dataset.stage);
+      const idx = Number(target.dataset.choiceIdx);
+      ui.bondResult = resolveBondChoice(ui.run, ui.activeBondHeroineId, stage, idx);
       saveRun(ui.run);
-
-      if (node.type === 'battle' || node.type === 'elite' || node.type === 'boss') {
-        const enemy = pickEnemyForNode(ui.rng, ui.run.act, node.type);
-        ui.battle = initBattle(ui.rng, ui.run, enemy);
-        ui.screen = 'battle';
-      } else if (node.type === 'event') {
-        ui.currentEvent = pickEventForNode(ui.rng, ui.run);
-        ui.eventResult = null;
-        ui.screen = 'event';
-      } else if (node.type === 'shop') {
-        const cards = ui.rng.shuffle(getRewardCardPool()).slice(0, 3).map((card) => ({
-          card,
-          basePrice: card.rarity === 'rare' ? 75 : 48,
-          sold: false
-        }));
-        const relics = getRandomRelics(ui.rng, ui.run.relics, 2).map((relic) => ({
-          relic,
-          basePrice: relic.rarity === 'rare' ? 115 : 85,
-          sold: false
-        }));
-        ui.shopInventory = { cards, relics, purgeUsed: false };
-        ui.screen = 'shop';
-      } else if (node.type === 'shrine') {
-        ui.screen = 'shrine';
-      } else if (node.type === 'camp') {
-        ui.screen = 'camp';
-      }
+      render();
+    } else if (action === 'return-adventure') {
+      soundEngine.playClick();
+      ui.hubMessage = '';
+      ui.screen = 'adventure';
+      render();
+    } else if (action === 'next-chapter-turn') {
+      soundEngine.playClick();
+      advanceChapterTurn();
+    } else if (action === 'start-duel') {
+      soundEngine.playClick();
+      const tier = target.dataset.tier || 'normal';
+      ui.isBossFight = tier === 'boss';
+      const enemy = pickEnemyForNode(ui.rng, ui.run.act, tier);
+      ui.battle = initBattle(ui.rng, ui.run, enemy);
+      ui.screen = 'battle';
+      render();
+    } else if (action === 'open-shop') {
+      soundEngine.playClick();
+      const cards = ui.rng.shuffle(getRewardCardPool()).slice(0, 3).map((card) => ({
+        card,
+        basePrice: card.rarity === 'rare' ? 75 : 48,
+        sold: false
+      }));
+      const relics = getRandomRelics(ui.rng, ui.run.relics, 2).map((relic) => ({
+        relic,
+        basePrice: relic.rarity === 'rare' ? 115 : 85,
+        sold: false
+      }));
+      ui.shopInventory = { cards, relics, purgeUsed: false };
+      ui.hubMessage = '';
+      ui.screen = 'shop';
+      render();
+    } else if (action === 'open-camp') {
+      soundEngine.playClick();
+      ui.hubMessage = '';
+      ui.screen = 'camp';
       render();
     } else if (action === 'toggle-die') {
       soundEngine.playClick();
@@ -1013,9 +1056,9 @@ export function mountApp(root, ambientTheme = { setTheme() {} }) {
         }
       }
       render();
-    } else if (action === 'invoke-covenant') {
+    } else if (action === 'invoke-assist') {
       soundEngine.playGambitWin();
-      const res = invokeCovenantPower(ui.rng, ui.battle, ui.run, target.dataset.axis);
+      const res = invokeHeroineAssist(ui.rng, ui.battle, ui.run, target.dataset.heroineId);
       if (res.ok && ui.battle.status === 'victory') {
         soundEngine.playVictory();
         ui.rewardCards = ui.rng.shuffle(getRewardCardPool()).slice(0, 3);
@@ -1055,16 +1098,11 @@ export function mountApp(root, ambientTheme = { setTheme() {} }) {
     } else if (action === 'pick-reward-card') {
       soundEngine.playCardPlay();
       addCardToDeck(ui.run, target.dataset.cardId);
-      advanceAfterNode();
+      advanceChapterTurn();
     } else if (action === 'skip-reward') {
       soundEngine.playClick();
-      ui.run.gold += 18;
-      advanceAfterNode();
-    } else if (action === 'choose-event') {
-      soundEngine.playDiceRoll();
-      const idx = Number(target.dataset.choiceIdx);
-      ui.eventResult = resolveEventChoice(ui.rng, ui.run, ui.currentEvent, idx);
-      render();
+      ui.run.gold += 20;
+      advanceChapterTurn();
     } else if (action === 'buy-shop-card') {
       const idx = Number(target.dataset.shopIdx);
       const item = ui.shopInventory.cards[idx];
@@ -1075,7 +1113,7 @@ export function mountApp(root, ambientTheme = { setTheme() {} }) {
         ui.run.gold -= price;
         item.sold = true;
         addCardToDeck(ui.run, item.card.id);
-        ui.nodeMessage = `전술 카드 [${item.card.name}]을(를) 덱에 추가했습니다.`;
+        ui.hubMessage = `전술 카드 [${item.card.name}]을(를) 덱에 추가했습니다.`;
         render();
       }
     } else if (action === 'buy-shop-relic') {
@@ -1088,7 +1126,7 @@ export function mountApp(root, ambientTheme = { setTheme() {} }) {
         ui.run.gold -= price;
         item.sold = true;
         addRelic(ui.run, item.relic.id);
-        ui.nodeMessage = `고대 성물 [${item.relic.name}]을(를) 획득했습니다!`;
+        ui.hubMessage = `고대 성물 [${item.relic.name}]을(를) 획득했습니다!`;
         render();
       }
     } else if (action === 'shop-purge-weakest') {
@@ -1100,41 +1138,15 @@ export function mountApp(root, ambientTheme = { setTheme() {} }) {
           soundEngine.playVictory();
           ui.run.gold -= price;
           ui.shopInventory.purgeUsed = true;
-          ui.nodeMessage = `기억 소각 완료: [${targetCard.name}] 카드가 덱에서 영구 제거되었습니다.`;
+          ui.hubMessage = `기억 소각 완료: [${targetCard.name}] 카드가 덱에서 영구 제거되었습니다.`;
           render();
         }
       }
-    } else if (action === 'shrine-gamble') {
-      soundEngine.playDiceRoll();
-      applyAlignment(ui.run, { chaos: 2 });
-      if (ui.rng.chance(0.55)) {
-        const picked = getRandomRelics(ui.rng, ui.run.relics, 1);
-        if (picked.length > 0) {
-          addRelic(ui.run, picked[0].id);
-          ui.nodeMessage = `성공! 희귀 유물 [${picked[0].name}]을(를) 획득했습니다!`;
-        } else {
-          ui.run.gold += 60;
-          ui.nodeMessage = '성공! 유물 대신 금화 60G를 획득했습니다!';
-        }
-        soundEngine.playGambitWin();
-      } else {
-        ui.run.hp = Math.max(1, ui.run.hp - 10);
-        ui.nodeMessage = '역풍! 저울이 기울며 체력 10 피해를 입었습니다.';
-        soundEngine.playGambitFail();
-      }
-      render();
-    } else if (action === 'shrine-offer') {
-      soundEngine.playGambitWin();
-      ui.run.gold -= 40;
-      ui.run.gambitTokens = Math.min(ui.run.maxGambitTokens, ui.run.gambitTokens + 2);
-      applyAlignment(ui.run, { order: 2 });
-      ui.nodeMessage = '봉헌 완료: 갬빗 토큰 +2 및 질서 성약 +2 획득!';
-      render();
     } else if (action === 'camp-rest') {
       soundEngine.playVictory();
       const heal = Math.round(ui.run.maxHp * 0.35);
       ui.run.hp = Math.min(ui.run.maxHp, ui.run.hp + heal);
-      ui.nodeMessage = `모닥불 곁에서 휴식하여 체력 ${heal}을 회복했습니다.`;
+      ui.hubMessage = `별빛 아래에서 휴식하여 체력 ${heal}을 회복했습니다.`;
       render();
     } else if (action === 'camp-meditate') {
       soundEngine.playGambitWin();
@@ -1143,27 +1155,14 @@ export function mountApp(root, ambientTheme = { setTheme() {} }) {
       if (order <= chaos && order <= abyss) applyAlignment(ui.run, { order: 2 });
       else if (chaos <= order && chaos <= abyss) applyAlignment(ui.run, { chaos: 2 });
       else applyAlignment(ui.run, { abyss: 2 });
-      ui.nodeMessage = '깊은 명상을 통해 갬빗 토큰 +1과 가장 낮은 성약 축 +2를 조율했습니다.';
-      render();
-    } else if (action === 'camp-scavenge') {
-      soundEngine.playDiceRoll();
-      if (ui.rng.chance(0.6)) {
-        ui.run.gold += 45;
-        ui.nodeMessage = '폐허의 비밀 상자에서 금화 45G를 발견했습니다!';
-        soundEngine.playGambitWin();
-      } else {
-        ui.nodeMessage = '잿더미뿐이었지만 안전한 밤을 보냈습니다.';
-      }
+      ui.hubMessage = '성약 명상 완료: 갬빗 토큰 +1 및 가장 낮은 성약 축 +2!';
       render();
     } else if (action === 'camp-upgrade') {
       soundEngine.playCardPlay();
       if (upgradeCardInDeck(ui.run, target.dataset.cardUid)) {
-        ui.nodeMessage = '선택한 카드를 성공적으로 단련했습니다!';
+        ui.hubMessage = '선택한 카드를 성공적으로 단련했습니다!';
       }
       render();
-    } else if (action === 'advance-after-node') {
-      soundEngine.playClick();
-      advanceAfterNode();
     }
   });
 

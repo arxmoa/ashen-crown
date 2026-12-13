@@ -1,10 +1,16 @@
 import { STORY_EVENTS, ENDINGS } from '../data/events.js';
+import { getHeroine } from '../data/heroines.js';
 import { getRandomRelics } from '../data/relics.js';
 import { rollFateDice, calculateFateOdds } from './rng.js';
-import { applyAlignment, addCardToDeck, addRelic, removeCardFromDeck } from './run-state.js';
+import {
+  applyAlignment,
+  addAffection,
+  addCardToDeck,
+  addRelic,
+  removeCardFromDeck
+} from './run-state.js';
 
-export function pickEventForNode(rng, state) {
-  // Prioritize active multi-act story chain events if eligible
+export function pickEventForChapter(rng, state) {
   const chainEvents = STORY_EVENTS.filter((e) => {
     if (e.act !== state.act || !e.requiresFlag) return false;
     return state.storyFlags.includes(e.requiresFlag) && !state.seenEventIds.includes(e.id);
@@ -58,9 +64,7 @@ export function resolveEventChoice(rng, state, event, choiceIndex) {
       !choice.diceCheck.requiredRune ||
       rolledDice.some((d) => d.rune === choice.diceCheck.requiredRune);
     succeeded = odds.sum >= choice.diceCheck.targetSum && hasRequiredRune;
-    diceNote = ` [주사위 합 ${odds.sum} / 목표 ${choice.diceCheck.targetSum}${
-      choice.diceCheck.requiredRune ? ` + ${choice.diceCheck.requiredRune} 문양` : ''
-    }]`;
+    diceNote = ` [주사위 합 ${odds.sum} / 목표 ${choice.diceCheck.targetSum}]`;
   } else {
     const chaosBonus = Math.min(0.14, state.covenant.chaos * 0.015);
     const effectiveProb = choice.prob >= 1.0 ? 1.0 : Math.min(0.95, choice.prob + chaosBonus);
@@ -68,8 +72,15 @@ export function resolveEventChoice(rng, state, event, choiceIndex) {
   }
 
   applyAlignment(state, choice.covenant);
-  const hasQuill = state.relics.includes('chronicle_quill');
   const notes = [];
+
+  if (choice.affection) {
+    const h = getHeroine(choice.affection.heroineId);
+    addAffection(state, choice.affection.heroineId, choice.affection.amount);
+    notes.push(`💖 ${h.name} 호감 +${choice.affection.amount}`);
+  }
+
+  const hasQuill = state.relics.includes('chronicle_quill');
 
   if (succeeded) {
     const r = choice.reward || {};
@@ -104,10 +115,10 @@ export function resolveEventChoice(rng, state, event, choiceIndex) {
       const picked = getRandomRelics(rng, state.relics, 1);
       if (picked.length > 0) {
         addRelic(state, picked[0].id);
-        notes.push(`유물 [${picked[0].name}] 획득`);
+        notes.push(`성물 [${picked[0].name}] 획득`);
       } else {
         state.gold += 50;
-        notes.push(`유물 대체 금화 +50G`);
+        notes.push(`성물 대체 금화 +50G`);
       }
     }
     if (r.purgeCard) {
@@ -117,14 +128,13 @@ export function resolveEventChoice(rng, state, event, choiceIndex) {
       }
     }
 
-    const summary = `[${event.title}] ${choice.successText}`;
-    state.chronicleLog.push(summary);
+    state.chronicleLog.push(`[${event.title}] ${choice.successText}`);
     return {
       ok: true,
       succeeded: true,
       rolledDice,
       narrative: choice.successText,
-      summary: `${notes.join(' · ') || '성약의 흐름이 기록되었습니다.'}${diceNote}`
+      summary: `${notes.join(' · ') || '여정의 기록이 새겨졌습니다.'}${diceNote}`
     };
   } else {
     const p = choice.penalty || {};
@@ -152,7 +162,81 @@ export function resolveEventChoice(rng, state, event, choiceIndex) {
   }
 }
 
+export function getNextBondScene(state, heroineId) {
+  const heroine = getHeroine(heroineId);
+  for (const scene of heroine.bondScenes) {
+    const key = `${heroineId}_s${scene.stage}`;
+    if (!state.completedBondScenes.includes(key)) {
+      return scene;
+    }
+  }
+  return null;
+}
+
+export function resolveBondChoice(state, heroineId, stage, choiceIndex) {
+  const heroine = getHeroine(heroineId);
+  const scene = heroine.bondScenes.find((s) => s.stage === stage);
+  if (!scene) return { ok: false };
+  const choice = scene.choices[choiceIndex];
+  if (!choice) return { ok: false };
+
+  const key = `${heroineId}_s${stage}`;
+  if (!state.completedBondScenes.includes(key)) {
+    state.completedBondScenes.push(key);
+  }
+
+  const notes = [];
+  if (choice.affection) {
+    addAffection(state, heroineId, choice.affection);
+    notes.push(`💖 ${heroine.name} 호감도 +${choice.affection} (현재 Lv.${state.affection[heroineId]})`);
+  }
+  if (choice.covenant) {
+    applyAlignment(state, choice.covenant);
+  }
+  if (typeof choice.heal === 'number') {
+    state.hp = Math.min(state.maxHp, state.hp + choice.heal);
+    notes.push(`체력 +${choice.heal}`);
+  }
+  if (typeof choice.maxHp === 'number') {
+    state.maxHp += choice.maxHp;
+    state.hp = Math.min(state.maxHp, state.hp + choice.maxHp);
+    notes.push(`최대 체력 +${choice.maxHp}`);
+  }
+  if (typeof choice.gold === 'number') {
+    state.gold += choice.gold;
+    notes.push(`금화 +${choice.gold}G`);
+  }
+  if (typeof choice.gambitTokens === 'number') {
+    state.gambitTokens = Math.min(state.maxGambitTokens, state.gambitTokens + choice.gambitTokens);
+    notes.push(`갬빗 토큰 +${choice.gambitTokens}`);
+  }
+
+  state.chronicleLog.push(`[인연: ${heroine.name} - ${scene.title}] ${choice.reply}`);
+  return {
+    ok: true,
+    reply: choice.reply,
+    summary: notes.join(' · ')
+  };
+}
+
 export function resolveEnding(state) {
+  // Check if any heroine achieved max Affection (Lv.5) for a Heroine True Ending!
+  if (state.affection) {
+    const entries = Object.entries(state.affection)
+      .filter(([, lv]) => lv >= 5)
+      .sort((a, b) => b[1] - a[1]);
+    if (entries.length > 0) {
+      const topHeroine = getHeroine(entries[0][0]);
+      return {
+        id: `heroine_${topHeroine.id}`,
+        portraitId: topHeroine.id,
+        title: topHeroine.endingTitle,
+        subtitle: topHeroine.endingSubtitle,
+        prose: topHeroine.endingProse
+      };
+    }
+  }
+
   const { order, chaos, abyss } = state.covenant;
   const maxVal = Math.max(order, chaos, abyss);
   const minVal = Math.min(order, chaos, abyss);

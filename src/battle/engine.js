@@ -1,5 +1,6 @@
 import { rollFateDice, calculateFateOdds } from '../core/rng.js';
 import { getCard } from '../data/cards.js';
+import { getHeroine } from '../data/heroines.js';
 import { applyAlignment, nextUid } from '../core/run-state.js';
 
 function drawCards(rng, battle, count) {
@@ -81,7 +82,6 @@ export function initBattle(rng, state, enemy) {
     state.hp = Math.max(1, state.hp - 4);
   }
 
-  // Scale enemy HP by Ascension & Fate Overload modifier
   const ascHpScale = 1 + (state.ascension || 0) * 0.1 + (state.modifier === 'fate_overload' ? 0.2 : 0);
   const scaledEnemy = {
     ...enemy,
@@ -93,7 +93,7 @@ export function initBattle(rng, state, enemy) {
   const battle = {
     status: 'ongoing',
     turns: 1,
-    lastFx: '',
+    lastFx: scaledEnemy.introQuote || '',
     player: {
       block: startBlock,
       ap: startAp,
@@ -103,13 +103,13 @@ export function initBattle(rng, state, enemy) {
       fateDice: rollFateDice(rng),
       lockedIndices: [],
       gambitUsedThisTurn: false,
-      invocationUsed: false
+      assistUsed: false
     },
     enemy: scaledEnemy,
     drawPile,
     hand: [],
     discardPile: [],
-    logs: [`전투 개시: [${scaledEnemy.name}]이(가) 앞을 가로막습니다!`]
+    logs: [`결투 개시: [${scaledEnemy.name}] — ${scaledEnemy.introQuote || '승부를 겨룹니다!'}`]
   };
 
   const initialDraw = 5 + (state.relics.includes('chronicle_quill') ? 1 : 0);
@@ -173,25 +173,43 @@ export function executeFateGambit(rng, battle, state) {
   }
 }
 
-export function invokeCovenantPower(rng, battle, state, axis) {
-  if (battle.status !== 'ongoing' || battle.player.invocationUsed) return { ok: false };
-  if ((state.covenant[axis] || 0) < 3) return { ok: false };
+export function invokeHeroineAssist(rng, battle, state, heroineId) {
+  if (battle.status !== 'ongoing' || battle.player.assistUsed) return { ok: false };
+  const aff = (state.affection && state.affection[heroineId]) || 0;
+  if (aff < 2) return { ok: false };
 
-  battle.player.invocationUsed = true;
-  if (axis === 'order') {
-    battle.player.block += 16;
-    battle.player.strength += 1;
-    battle.lastFx = '☀️ [성약 권능: 질서의 대성벽] 방어도 +16 & 힘 +1!';
-  } else if (axis === 'chaos') {
+  const h = getHeroine(heroineId);
+  battle.player.assistUsed = true;
+
+  if (heroineId === 'seraphina') {
+    battle.player.block += 14;
+    state.hp = Math.min(state.maxHp, state.hp + 5);
+    battle.lastFx = `💖 [${h.name}: ${h.assistName}] 「제가 지켜드릴게요!」 방어도 +14 & 체력 +5!`;
+  } else if (heroineId === 'lilithbelle') {
     battle.player.fateDice = rollFateDice(rng, battle.player.lockedIndices, battle.player.fateDice);
     battle.player.ap += 1;
     drawCards(rng, battle, 2);
-    battle.lastFx = '🌀 [성약 권능: 혼돈의 소용돌이] 주사위 재굴림 + AP +1 + 카드 2장 드로우!';
-  } else if (axis === 'abyss') {
+    battle.lastFx = `💖 [${h.name}: ${h.assistName}] 「별빛의 축복이야!」 주사위 재굴림 + AP +1 + 2드로우!`;
+  } else if (heroineId === 'ayame') {
     battle.enemy.hp = Math.max(0, battle.enemy.hp - 18);
-    state.hp = Math.min(state.maxHp, state.hp + 7);
-    battle.lastFx = '🌑 [성약 권능: 심연의 포식] 방어 무시 18 피해 & 체력 7 흡수!';
+    battle.enemy.poison += 4;
+    battle.lastFx = `💖 [${h.name}: ${h.assistName}] 「빈틈을 포착했습니다.」 방어 무시 18 피해 & 중독 4!`;
+  } else if (heroineId === 'claire') {
+    state.hp = Math.min(state.maxHp, state.hp + 12);
+    battle.player.block += 8;
+    battle.lastFx = `💖 [${h.name}: ${h.assistName}] 「신께서 당신을 보우하시길♡」 체력 +12 & 방어도 +8!`;
+  } else if (heroineId === 'noctis') {
+    state.gold += 20;
+    battle.player.strength += 2;
+    battle.player.block += 8;
+    battle.lastFx = `💖 [${h.name}: ${h.assistName}] 「특제 비약 서비스야~」 금화 +20G, 힘 +2, 방어 +8!`;
+  } else if (heroineId === 'isolde') {
+    battle.enemy.vulnerable += 2;
+    battle.enemy.hp = Math.max(0, battle.enemy.hp - 14);
+    battle.player.block += 8;
+    battle.lastFx = `💖 [${h.name}: ${h.assistName}] 「짐의 이름으로 명하노라!」 14 피해, 취약 2턴, 방어 +8!`;
   }
+
   battle.logs.unshift(battle.lastFx);
 
   if (battle.enemy.hp <= 0) {
@@ -328,7 +346,7 @@ export function playCard(rng, battle, state, handIndex) {
     if (state.relics.includes('ashen_chalice')) {
       state.hp = Math.min(state.maxHp, state.hp + 6);
     }
-    battle.logs.unshift(`🏆 승리! 금화 +${battle.enemy.goldReward}G 획득.`);
+    battle.logs.unshift(`🏆 결투 승리! 금화 +${battle.enemy.goldReward}G 획득.`);
   }
 
   return { ok: true, critTriggered };
@@ -376,7 +394,7 @@ export function endPlayerTurn(rng, battle, state) {
     battle.logs.unshift(msg);
   } else if (intent.type === 'defend') {
     battle.enemy.block += intent.value;
-    if (intent.id === 'warden_of_cinders' || battle.enemy.id === 'warden_of_cinders') {
+    if (battle.enemy.id === 'warden_of_cinders') {
       battle.enemy.strength += 1;
     }
     battle.logs.unshift(`🛡️ [${battle.enemy.name}] ${intent.label}`);

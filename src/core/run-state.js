@@ -1,8 +1,7 @@
 import { getClassById } from '../data/classes.js';
 import { getOriginById } from '../data/origins.js';
-import { getCard, getRewardCardPool } from '../data/cards.js';
+import { getCard } from '../data/cards.js';
 import { getRandomRelics } from '../data/relics.js';
-import { generateActMap } from './map-gen.js';
 
 let uidCounter = 1;
 export function nextUid(prefix = 'c') {
@@ -14,12 +13,12 @@ export const RUN_MODIFIERS = {
   standard: {
     id: 'standard',
     name: '표준 연대기',
-    desc: '균형 잡힌 기본 규칙으로 발렌티아의 왕좌에 도전합니다.'
+    desc: '균형 잡힌 기본 규칙으로 발렌티아의 소녀들과 여정을 떠납니다.'
   },
   golden_age: {
     id: 'golden_age',
     name: '풍요의 시대 (자유 덱빌딩)',
-    desc: '시작 금화 +110G 및 암시장 상점 모든 품목 25% 할인.'
+    desc: '시작 금화 +110G 및 녹티스의 암시장 모든 품목 25% 할인.'
   },
   fate_overload: {
     id: 'fate_overload',
@@ -28,8 +27,8 @@ export const RUN_MODIFIERS = {
   },
   abyssal_trial: {
     id: 'abyssal_trial',
-    name: '심연의 시련 (유물 폭주)',
-    desc: '무작위 희귀 유물 1개를 추가로 지니고 시작하지만 저주 카드 1장이 포함됩니다.'
+    name: '심연의 시련 (성물 폭주)',
+    desc: '무작위 희귀 성물 1개를 추가로 지니고 시작하지만 저주 카드 1장이 포함됩니다.'
   }
 };
 
@@ -61,7 +60,7 @@ export function createNewRun(classId, seed, rng, options = {}) {
   const hasLoadedDie = relics.includes('loaded_bone_die');
   const baseMaxHp = cls.maxHp + (origin.hpBonus || 0) - (ascension >= 3 ? 6 : 0);
   const startGold =
-    60 +
+    65 +
     (origin.goldBonus || 0) +
     (modifier === 'golden_age' ? 110 : 0);
 
@@ -71,10 +70,21 @@ export function createNewRun(classId, seed, rng, options = {}) {
     abyss: origin.covenant?.abyss || 0
   };
 
+  // Protagonist heroine starts at Affection 2 (Assist ready!), companions start at 1
+  const affection = {
+    seraphina: cls.heroineId === 'seraphina' ? 2 : 1,
+    lilithbelle: cls.heroineId === 'lilithbelle' ? 2 : 1,
+    ayame: cls.heroineId === 'ayame' ? 2 : 1,
+    claire: 1,
+    noctis: 1,
+    isolde: 1
+  };
+
   return {
-    version: '2.0.0',
+    version: '3.0.0',
     seed: String(seed || 'CROWN-2026'),
     classId: cls.id,
+    heroineId: cls.heroineId,
     className: cls.name,
     originId: origin.id,
     originName: origin.name,
@@ -82,11 +92,10 @@ export function createNewRun(classId, seed, rng, options = {}) {
     modifier,
     storyFlags: [origin.flag],
     seenEventIds: [],
+    completedBondScenes: [],
     act: 1,
-    floor: 0,
-    currentNodeId: null,
-    visitedNodeIds: [],
-    map: generateActMap(rng, 1),
+    chapterTurn: 1,
+    maxTurnsPerAct: 6,
     hp: baseMaxHp,
     maxHp: baseMaxHp,
     ap: cls.ap,
@@ -96,8 +105,9 @@ export function createNewRun(classId, seed, rng, options = {}) {
     deck,
     relics,
     covenant,
+    affection,
     chronicleLog: [
-      `[서막] [${origin.name}] 출신의 ${cls.name}이(가) 승천 ${ascension}단계로 여정을 시작했습니다.`
+      `[서막] [${origin.name}] 출신의 지휘관과 파트너 ${cls.name}이(가) 발렌티아의 여정을 시작했습니다.`
     ],
     stats: {
       battlesWon: 0,
@@ -114,6 +124,12 @@ export function applyAlignment(state, deltas = {}) {
   if (typeof deltas.order === 'number') state.covenant.order += deltas.order;
   if (typeof deltas.chaos === 'number') state.covenant.chaos += deltas.chaos;
   if (typeof deltas.abyss === 'number') state.covenant.abyss += deltas.abyss;
+}
+
+export function addAffection(state, heroineId, amount = 1) {
+  if (!state.affection || !heroineId) return;
+  const current = state.affection[heroineId] || 0;
+  state.affection[heroineId] = Math.max(0, Math.min(5, current + amount));
 }
 
 export function addCardToDeck(state, cardId) {
@@ -144,20 +160,6 @@ export function upgradeCardInDeck(state, uid) {
   if (typeof card.poison === 'number') card.poison += 2;
   if (typeof card.critBoost === 'number') card.critBoost += 8;
   return true;
-}
-
-export function transmuteCardInDeck(rng, state, uid) {
-  const idx = state.deck.findIndex((c) => c.uid === uid);
-  if (idx === -1) return null;
-  const pool = getRewardCardPool().filter((c) => c.id !== state.deck[idx].id);
-  const picked = rng.pick(pool);
-  const nextCard = {
-    uid: nextUid('card'),
-    ...picked,
-    upgraded: false
-  };
-  state.deck[idx] = nextCard;
-  return nextCard;
 }
 
 export function addRelic(state, relicId) {
