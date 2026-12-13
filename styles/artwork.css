@@ -1,0 +1,134 @@
+/* Bespoke SVG portraits, enemy silhouettes, animated dice & combat FX */
+
+.portrait-frame {
+  width: 76px;
+  height: 76px;
+  border-radius: 14px;
+  background: radial-gradient(circle at 50% 35%, rgba(212, 168, 83, 0.2), rgba(10, 11, 16, 0.95));
+  border: 1px solid var(--border-strong);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: inset 0 0 14px rgba(0, 0, 0, 0.75);
+}
+
+.portrait-frame svg {
+  width: 64px;
+  height: 64px;
+}
+
+.enemy-stage {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.enemy-art-box {
+  width: 88px;
+  height: 88px;
+  border-radius: 16px;
+  background: radial-gradient(circle at 50% 40%, rgba(239, 68, 68, 0.22), rgba(10, 11, 16, 0.96));
+  border: 1px solid rgba(239, 68, 68, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  animation: floatIdle 3.2s ease-in-out infinite;
+}
+
+.enemy-art-box svg {
+  width: 74px;
+  height: 74px;
+}
+
+@keyframes floatIdle {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-4px); }
+}
+
+.shake-hit {
+  animation: hitShake 0.36s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+@keyframes hitShake {
+  10%, 90% { transform: translate3d(-2px, 0, 0); }
+  20%, 80% { transform: translate3d(4px, 0, 0); }
+  30%, 50%, 70% { transform: translate3d(-6px, 0, 0); }
+  40%, 60% { transform: translate3d(6px, 0, 0); }
+}
+
+.scene-banner {
+  width: 100%;
+  height: 132px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-strong);
+  overflow: hidden;
+  background: #0b0d14;
+  box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.85);
+}
+
+.scene-banner svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Engraved Rune Dice */
+.fate-die {
+  width: 66px;
+  height: 66px;
+  border-radius: 14px;
+  background: linear-gradient(145deg, #1e2436 0%, #0d1018 100%);
+  border: 2px solid var(--accent-gold);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  user-select: none;
+  position: relative;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+}
+
+.fate-die.rune-SUN { border-color: #fbbf24; }
+.fate-die.rune-MOON { border-color: #38bdf8; }
+.fate-die.rune-ABYSS { border-color: #c084fc; }
+
+.fate-die.locked {
+  box-shadow: 0 0 16px rgba(56, 189, 248, 0.65), inset 0 0 8px rgba(56, 189, 248, 0.35);
+  transform: translateY(-4px) scale(1.04);
+}
+
+.die-svg-icon {
+  width: 22px;
+  height: 22px;
+}
+
+/* Card Rarity & Foil Shimmer */
+.tactical-card.rarity-rare {
+  border-color: rgba(244, 212, 131, 0.65);
+  background: linear-gradient(155deg, rgba(38, 33, 52, 0.96), rgba(18, 21, 32, 0.98));
+  box-shadow: 0 8px 22px rgba(212, 168, 83, 0.18);
+}
+
+.tactical-card.rarity-uncommon {
+  border-color: rgba(56, 189, 248, 0.45);
+}
+
+.tactical-card.type-curse {
+  border-color: rgba(192, 132, 252, 0.55);
+  background: linear-gradient(155deg, rgba(42, 18, 52, 0.95), rgba(15, 12, 22, 0.98));
+}
+
+.fx-banner {
+  padding: 7px 12px;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(90deg, rgba(212, 168, 83, 0.2), rgba(56, 189, 248, 0.16));
+  border: 1px solid rgba(244, 212, 131, 0.4);
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  color: var(--accent-gold-bright);
+  text-align: center;
+}
