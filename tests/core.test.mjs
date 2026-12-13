@@ -2,9 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRng, calculateFateOdds } from '../src/core/rng.js';
 import { createNewRun, applyAlignment, addAffection } from '../src/core/run-state.js';
-import { resolveBondChoice, resolveEnding } from '../src/core/narrative.js';
-import { createEnemyInstance } from '../src/data/enemies.js';
-import { initBattle, playCard, endPlayerTurn, invokeHeroineAssist } from '../src/battle/engine.js';
+import { getNextBondScene, resolveBondChoice, resolveEnding } from '../src/core/narrative.js';
+import { getHeroine } from '../data/heroines.js';
+import { createEnemyInstance } from '../data/enemies.js';
+import { initBattle, playCard, endPlayerTurn, invokeHeroineAssist } from '../battle/engine.js';
 
 test('deterministic RNG produces identical sequences for identical seeds', () => {
   const r1 = createRng('ASHEN-SEED-42');
@@ -26,18 +27,28 @@ test('Fate Dice probability odds compute valid resonance & crit bounds', () => {
   assert.ok(odds.expectedValueFactor > 1.8);
 });
 
-test('bishoujo heroine affection, bond dialogues, and true endings work cleanly', () => {
-  const rng = createRng('BOND-TEST');
-  const run = createNewRun('vanguard', 'BOND-TEST', rng, {
+test('3-stage bond scenes, affection, and heroine true endings work cleanly', () => {
+  const rng = createRng('BOND-3STAGE-TEST');
+  const run = createNewRun('vanguard', 'BOND-3STAGE-TEST', rng, {
     originId: 'fallen_bastard'
   });
-  assert.equal(run.affection.seraphina, 2);
+  const heroine = getHeroine('seraphina');
+  assert.equal(heroine.bondScenes.length, 3);
 
-  const bondRes = resolveBondChoice(run, 'seraphina', 1, 0);
-  assert.equal(bondRes.ok, true);
-  assert.equal(run.affection.seraphina, 4);
+  const s1 = getNextBondScene(run, 'seraphina');
+  assert.equal(s1.stage, 1);
+  assert.equal(resolveBondChoice(run, 'seraphina', 1, 0).ok, true);
 
-  addAffection(run, 'seraphina', 1);
+  const s2 = getNextBondScene(run, 'seraphina');
+  assert.equal(s2.stage, 2);
+  assert.equal(resolveBondChoice(run, 'seraphina', 2, 0).ok, true);
+
+  const s3 = getNextBondScene(run, 'seraphina');
+  assert.equal(s3.stage, 3);
+  assert.equal(resolveBondChoice(run, 'seraphina', 3, 0).ok, true);
+
+  assert.equal(getNextBondScene(run, 'seraphina'), null);
+  addAffection(run, 'seraphina', 5);
   assert.equal(run.affection.seraphina, 5);
 
   const ending = resolveEnding(run);

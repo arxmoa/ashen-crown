@@ -38,7 +38,10 @@ import {
   loadRun,
   clearRun,
   loadCodex,
-  recordEndingUnlock
+  recordEndingUnlock,
+  loadGallery,
+  recordHeroineGalleryUnlock,
+  recordGalleryEnding
 } from '../platform/storage.js';
 import { soundEngine } from '../platform/audio.js';
 import {
@@ -49,9 +52,18 @@ import {
   renderEventSceneSvg
 } from './artwork.js';
 
+const EXPRESSIONS = ['neutral', 'smile', 'blush', 'fierce', 'awakened'];
+const EXPRESSION_LABELS = {
+  neutral: '차분한 기본',
+  smile: '미소',
+  blush: '수줍은 홍조',
+  fierce: '결의·도도',
+  awakened: '각성·진심'
+};
+
 export function mountApp(root, ambientTheme = { setTheme() {} }) {
   const ui = {
-    screen: 'title', // title | adventure | bond | battle | reward | shop | camp | ending | defeated
+    screen: 'title', // title | adventure | bond | battle | reward | shop | camp | gallery | ending | defeated
     selectedClassId: 'vanguard',
     selectedOriginId: 'fallen_bastard',
     selectedAscension: 0,
@@ -67,6 +79,8 @@ export function mountApp(root, ambientTheme = { setTheme() {} }) {
     eventResult: null,
     activeBondHeroineId: null,
     bondResult: null,
+    galleryHeroineId: 'seraphina',
+    galleryExpression: 'smile',
     hubMessage: '',
     drawerMode: null, // null | 'chronicle' | 'deck' | 'codex'
     shakeTarget: null
@@ -208,14 +222,17 @@ export function mountApp(root, ambientTheme = { setTheme() {} }) {
   function renderTitle() {
     const saved = loadRun();
     const codex = loadCodex();
+    const gallery = loadGallery();
+    const unlockedHeroineCount = Object.values(gallery.heroines || {}).filter((h) => h.met).length;
+
     return `
       <section class="hero-panel">
         <div class="hero-header">
-          <div class="eyebrow">RIFT GAMBIT CHRONICLES · MAIDEN EDITION v3.0</div>
+          <div class="eyebrow">RIFT GAMBIT CHRONICLES · MAIDEN EDITION v3.1</div>
           <h1 class="hero-title">ASHEN CROWN : 잿빛 왕관과 별빛의 소녀들</h1>
           <p class="hero-subtitle">
             오직 매력적인 2D 미소녀 히로인들과 함께 엮어가는 선택지 자유도 중심 다크 판타지 로그라이트.<br/>
-            파트너 히로인을 선택하고, 자유 행동과 인연 대화로 호감도를 쌓아 그녀만의 트루 엔딩에 도달하십시오.
+            파트너 히로인을 선택하고, 3단계 연애 인연 이벤트와 자유 행동으로 호감도를 쌓아 트루 엔딩에 도달하십시오.
           </p>
         </div>
 
@@ -287,10 +304,111 @@ export function mountApp(root, ambientTheme = { setTheme() {} }) {
               ? `<button class="btn btn-rose" data-action="continue-run">▶️ 이어하기 (${saved.act}막 ${saved.chapterTurn}장)</button>`
               : ''
           }
+          <button class="btn btn-gambit" data-action="open-gallery">🖼️ 히로인 & 엔딩 갤러리 (${unlockedHeroineCount}/${getAllHeroines().length} · 엔딩 ${gallery.unlockedEndings.length})</button>
           <button class="btn" data-action="toggle-drawer" data-drawer="codex">📖 엔딩 도감 (${codex.endings.length})</button>
           <button class="btn" data-action="toggle-bgm">${soundEngine.bgmActive ? '🎵 BGM 끄기' : '🎵 BGM 켜기'}</button>
         </div>
         ${renderDrawer()}
+      </section>
+    `;
+  }
+
+  function renderGallery() {
+    const gallery = loadGallery();
+    const heroines = getAllHeroines();
+    const selectedHeroine = getHeroine(ui.galleryHeroineId || heroines[0].id);
+    const hGallery = gallery.heroines[selectedHeroine.id] || { met: false, expressions: [] };
+    const activeExpr = EXPRESSIONS.includes(ui.galleryExpression) ? ui.galleryExpression : 'smile';
+
+    const allEndings = [
+      ...Object.values(ENDINGS),
+      ...heroines.map((h) => ({
+        id: `heroine_${h.id}`,
+        portraitId: h.id,
+        title: h.endingTitle,
+        subtitle: h.endingSubtitle,
+        prose: h.endingProse
+      }))
+    ];
+
+    return `
+      <section class="chronicle-panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+          <div>
+            <div class="eyebrow">MAIDEN & ENDING ARCHIVE GALLERY</div>
+            <h1 class="hero-title" style="font-size:1.75rem;text-align:left;margin-bottom:2px;">🖼️ 히로인 일러스트 & 엔딩 갤러리</h1>
+          </div>
+          <button class="btn btn-primary" data-action="quit-to-title">⬅️ 타이틀로 돌아가기</button>
+        </div>
+
+        <div class="section-label">I. 히로인 일러스트 & 표정 컬렉션</div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          ${heroines
+            .map((h) => {
+              const met = Boolean(gallery.heroines[h.id]?.met);
+              const isSelected = h.id === selectedHeroine.id;
+              return `
+                <button class="btn ${isSelected ? 'btn-rose' : ''}" data-action="select-gallery-heroine" data-heroine-id="${h.id}">
+                  ${met ? '💖' : '🔒'} ${h.name}
+                </button>
+              `;
+            })
+            .join('')}
+        </div>
+
+        <div class="vn-dialogue-stage">
+          <div class="vn-stage-portrait">${renderBishoujoSvg(selectedHeroine.id, activeExpr)}</div>
+          <div style="flex:1;">
+            <div class="speaker-badge">💖 ${selectedHeroine.name} · ${selectedHeroine.title}</div>
+            <p class="chronicle-prose" style="margin-bottom:10px;">
+              ${
+                hGallery.met
+                  ? `${selectedHeroine.endingSubtitle}\n지원기: ${selectedHeroine.assistName} (${selectedHeroine.assistDesc})`
+                  : '아직 이 히로인과의 인연 또는 여정 기록이 해금되지 않았습니다. 출정하여 인연을 맺어보세요!'
+              }
+            </p>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;">
+              ${EXPRESSIONS.map((expr) => {
+                const unlockedExpr = hGallery.expressions?.includes(expr);
+                return `
+                  <button
+                    class="btn btn-sm ${activeExpr === expr ? 'btn-primary' : ''}"
+                    data-action="select-gallery-expression"
+                    data-expression="${expr}"
+                    ${unlockedExpr ? '' : 'disabled'}
+                  >
+                    ${unlockedExpr ? '✨' : '🔒'} ${EXPRESSION_LABELS[expr]}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+
+        <div class="section-label">II. 해금된 엔딩 기록 (${gallery.unlockedEndings.length} / ${allEndings.length})</div>
+        <div class="class-grid">
+          ${allEndings
+            .map((end) => {
+              const unlocked = gallery.unlockedEndings.includes(end.id);
+              return `
+                <article class="origin-card ${unlocked ? 'selected' : ''}">
+                  <div style="display:flex;gap:10px;align-items:center;">
+                    <div class="portrait-frame sm">${renderBishoujoSvg(end.portraitId || 'elysia', unlocked ? 'blush' : 'neutral')}</div>
+                    <div>
+                      <strong>${unlocked ? `🏆 ${end.title}` : '🔒 미해금 엔딩'}</strong>
+                      <div style="font-size:0.78rem;color:var(--accent-rose);">${unlocked ? end.subtitle : '엔딩 도달 시 갤러리에 기록됩니다.'}</div>
+                    </div>
+                  </div>
+                  ${
+                    unlocked
+                      ? `<p style="font-size:0.8rem;color:var(--text-secondary);margin-top:6px;">${end.prose}</p>`
+                      : ''
+                  }
+                </article>
+              `;
+            })
+            .join('')}
+        </div>
       </section>
     `;
   }
@@ -314,6 +432,7 @@ export function mountApp(root, ambientTheme = { setTheme() {} }) {
       } else {
         const ending = resolveEnding(r);
         recordEndingUnlock(ending.id);
+        recordGalleryEnding(ending.id);
         clearRun();
         ui.screen = 'ending';
       }
@@ -335,7 +454,11 @@ export function mountApp(root, ambientTheme = { setTheme() {} }) {
       ui.currentEvent = pickEventForChapter(ui.rng, r);
     }
     const ev = ui.currentEvent;
-    const speaker = getHeroine(ev.speakerId || r.heroineId);
+    const speakerId = ev.speakerId || r.heroineId;
+    const speaker = getHeroine(speakerId);
+    const expr = ev.expression || 'smile';
+    recordHeroineGalleryUnlock(speakerId, expr);
+
     const isBossReady = r.chapterTurn >= r.maxTurnsPerAct;
     const canEarlyBoss = r.chapterTurn >= 4;
 
@@ -344,7 +467,6 @@ export function mountApp(root, ambientTheme = { setTheme() {} }) {
       ${ui.hubMessage ? `<div class="fx-banner">${ui.hubMessage}</div>` : ''}
 
       <div class="hub-grid">
-        <!-- Left: Visual Novel Narrative Event & Branching Choices -->
         <section class="chronicle-panel">
           <div class="scene-banner">${renderEventSceneSvg(ev.scene)}</div>
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
@@ -359,7 +481,7 @@ export function mountApp(root, ambientTheme = { setTheme() {} }) {
           <h2 class="chronicle-title">${ev.title}</h2>
 
           <div class="vn-dialogue-stage">
-            <div class="vn-stage-portrait">${renderBishoujoSvg(speaker.id, ev.expression || 'smile')}</div>
+            <div class="vn-stage-portrait">${renderBishoujoSvg(speaker.id, expr)}</div>
             <div style="flex:1;">
               <div class="speaker-badge">💖 ${speaker.name} · ${speaker.title}</div>
               <p class="chronicle-prose">${ev.prose}</p>
@@ -410,7 +532,6 @@ export function mountApp(root, ambientTheme = { setTheme() {} }) {
                 </div>`
           }
 
-          <!-- Free Exploration & Tactical Action Bar (No rigid path restrictions!) -->
           <div class="free-actions-bar">
             <button class="btn btn-primary" data-action="start-duel" data-tier="normal">
               ⚔️ 라이벌 결투 출격 (전술 보상)
@@ -434,15 +555,14 @@ export function mountApp(root, ambientTheme = { setTheme() {} }) {
           </div>
         </section>
 
-        <!-- Right: Heroine Affection & Bond Dialogue Roster -->
         <aside class="chronicle-panel">
           <div>
-            <div class="eyebrow">HEROINE BONDS & ASSIST</div>
+            <div class="eyebrow">HEROINE BONDS & 3-STAGE ROMANCE</div>
             <h3 style="font-family:var(--font-serif);color:var(--accent-gold-bright);font-size:1.15rem;">
-              💖 동행 히로인 인연 (호감도 Lv.5 달성 시 개별 트루 엔딩)
+              💖 동행 히로인 인연 (3단계 연애 대화 · Lv.5 개별 엔딩)
             </h3>
             <p style="font-size:0.8rem;color:var(--text-secondary);margin-top:4px;">
-              호감도 <strong>Lv.2 이상</strong> 달성 시 전투 중 <strong>합동 지원기</strong>를 소환할 수 있습니다.
+              호감도 <strong>Lv.2 이상</strong> 달성 시 전투 중 <strong>합동 지원기</strong>가 해금됩니다.
             </p>
           </div>
 
@@ -451,15 +571,17 @@ export function mountApp(root, ambientTheme = { setTheme() {} }) {
               .map((h) => {
                 const lv = r.affection[h.id] || 1;
                 const nextScene = getNextBondScene(r, h.id);
+                const completedCount = h.bondScenes.length - (nextScene ? h.bondScenes.findIndex((s) => s.stage === nextScene.stage) : 0);
                 const hearts = '♥'.repeat(lv) + '♡'.repeat(Math.max(0, 5 - lv));
                 return `
                   <div class="companion-card">
                     <div style="display:flex;align-items:center;gap:10px;">
                       <div class="portrait-frame sm">${renderBishoujoSvg(h.id, lv >= 3 ? 'blush' : 'smile')}</div>
                       <div>
-                        <div style="display:flex;align-items:center;gap:6px;">
+                        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
                           <strong>${h.name}</strong>
                           <span style="color:var(--accent-rose);font-size:0.82rem;letter-spacing:1px;">${hearts}</span>
+                          <span style="font-size:0.7rem;color:var(--text-muted);">대화 ${completedCount}/${h.bondScenes.length}단계</span>
                         </div>
                         <div style="font-size:0.75rem;color:var(--text-secondary);">${h.title}</div>
                         <div style="font-size:0.72rem;color:var(--accent-arcane);">${lv >= 2 ? `✨ ${h.assistName} 해금됨` : '🔒 호감 Lv.2에 지원기 해금'}</div>
@@ -471,7 +593,7 @@ export function mountApp(root, ambientTheme = { setTheme() {} }) {
                       data-heroine-id="${h.id}"
                       ${nextScene ? '' : 'disabled'}
                     >
-                      ${nextScene ? '💬 인연 대화' : '✨ 인연 완료'}
+                      ${nextScene ? `💬 ${nextScene.stage}단계 대화` : '✨ 전 단계 완료'}
                     </button>
                   </div>
                 `;
@@ -496,15 +618,17 @@ export function mountApp(root, ambientTheme = { setTheme() {} }) {
     const r = ui.run;
     const h = getHeroine(ui.activeBondHeroineId);
     const scene = getNextBondScene(r, h.id) || h.bondScenes[h.bondScenes.length - 1];
+    const expr = scene.expression || 'blush';
+    recordHeroineGalleryUnlock(h.id, expr);
 
     return `
       ${renderTopHud()}
       <section class="chronicle-panel">
-        <div class="eyebrow">HEROINE BOND EVENT · ${h.name}</div>
+        <div class="eyebrow">HEROINE BOND EVENT · ${h.name} · ${scene.stage}/${h.bondScenes.length}단계</div>
         <h2 class="chronicle-title">💖 ${scene.title}</h2>
 
         <div class="vn-dialogue-stage">
-          <div class="vn-stage-portrait">${renderBishoujoSvg(h.id, scene.expression || 'blush')}</div>
+          <div class="vn-stage-portrait">${renderBishoujoSvg(h.id, expr)}</div>
           <div style="flex:1;">
             <div class="speaker-badge">💖 ${h.name} (현재 호감도 Lv.${r.affection[h.id] || 1}/5)</div>
             <p class="chronicle-prose">${scene.prose}</p>
@@ -833,6 +957,7 @@ export function mountApp(root, ambientTheme = { setTheme() {} }) {
   function renderEnding() {
     const r = ui.run;
     const ending = resolveEnding(r);
+    recordGalleryEnding(ending.id);
     return `
       <section class="chronicle-panel">
         <div class="scene-banner">${renderEventSceneSvg('throne')}</div>
@@ -904,6 +1029,9 @@ export function mountApp(root, ambientTheme = { setTheme() {} }) {
       case 'camp':
         html = renderCamp();
         break;
+      case 'gallery':
+        html = renderGallery();
+        break;
       case 'ending':
         html = renderEnding();
         break;
@@ -924,6 +1052,7 @@ export function mountApp(root, ambientTheme = { setTheme() {} }) {
     if (action === 'select-class') {
       soundEngine.playClick();
       ui.selectedClassId = target.dataset.classId;
+      recordHeroineGalleryUnlock(getHeroine(ui.selectedClassId).id, 'smile');
       const seedEl = document.getElementById('seed-field');
       if (seedEl) ui.seedInput = seedEl.value;
       render();
@@ -932,6 +1061,26 @@ export function mountApp(root, ambientTheme = { setTheme() {} }) {
       ui.selectedOriginId = target.dataset.originId;
       const seedEl = document.getElementById('seed-field');
       if (seedEl) ui.seedInput = seedEl.value;
+      render();
+    } else if (action === 'open-gallery') {
+      soundEngine.playClick();
+      const gallery = loadGallery();
+      const metIds = Object.keys(gallery.heroines || {}).filter((k) => gallery.heroines[k]?.met);
+      ui.galleryHeroineId = metIds[0] || 'seraphina';
+      ui.galleryExpression = gallery.heroines[ui.galleryHeroineId]?.expressions?.[0] || 'smile';
+      ui.screen = 'gallery';
+      render();
+    } else if (action === 'select-gallery-heroine') {
+      soundEngine.playClick();
+      const hId = target.dataset.heroineId;
+      const gallery = loadGallery();
+      ui.galleryHeroineId = hId;
+      const exprs = gallery.heroines[hId]?.expressions || ['smile'];
+      ui.galleryExpression = exprs[exprs.length - 1] || 'smile';
+      render();
+    } else if (action === 'select-gallery-expression') {
+      soundEngine.playClick();
+      ui.galleryExpression = target.dataset.expression;
       render();
     } else if (action === 'start-new-run') {
       soundEngine.playVictory();
@@ -948,6 +1097,7 @@ export function mountApp(root, ambientTheme = { setTheme() {} }) {
         ascension: ui.selectedAscension,
         modifier: ui.selectedModifier
       });
+      recordHeroineGalleryUnlock(ui.run.heroineId, 'smile');
       ui.currentEvent = pickEventForChapter(ui.rng, ui.run);
       ui.eventResult = null;
       ui.hubMessage = '';
@@ -994,6 +1144,7 @@ export function mountApp(root, ambientTheme = { setTheme() {} }) {
     } else if (action === 'open-bond') {
       soundEngine.playClick();
       ui.activeBondHeroineId = target.dataset.heroineId;
+      recordHeroineGalleryUnlock(ui.activeBondHeroineId, 'blush');
       ui.bondResult = null;
       ui.screen = 'bond';
       render();
@@ -1001,6 +1152,11 @@ export function mountApp(root, ambientTheme = { setTheme() {} }) {
       soundEngine.playGambitWin();
       const stage = Number(target.dataset.stage);
       const idx = Number(target.dataset.choiceIdx);
+      const h = getHeroine(ui.activeBondHeroineId);
+      const scene = h.bondScenes.find((s) => s.stage === stage);
+      if (scene) {
+        recordHeroineGalleryUnlock(ui.activeBondHeroineId, scene.expression || 'blush');
+      }
       ui.bondResult = resolveBondChoice(ui.run, ui.activeBondHeroineId, stage, idx);
       saveRun(ui.run);
       render();
@@ -1022,6 +1178,7 @@ export function mountApp(root, ambientTheme = { setTheme() {} }) {
       render();
     } else if (action === 'open-shop') {
       soundEngine.playClick();
+      recordHeroineGalleryUnlock('noctis', 'smile');
       const cards = ui.rng.shuffle(getRewardCardPool()).slice(0, 3).map((card) => ({
         card,
         basePrice: card.rarity === 'rare' ? 75 : 48,

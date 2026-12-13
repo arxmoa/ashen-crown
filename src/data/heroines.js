@@ -1,4 +1,4 @@
-// 2D Bishoujo Companion & Heroine Bond Roster (Affection, Dialogue Scenes, Assist Powers & Endings)
+// 2D Bishoujo Companion & Heroine Bond Roster (3-Stage Bond Scenes, Affection, Assist Powers & Endings)
 
 export const HEROINES = {
   seraphina: {
@@ -48,7 +48,24 @@ export const HEROINES = {
             label: '그녀의 손을 잡고 이마에 가볍게 입을 맞춘다 (호감도 +2 · 최대 체력 +6)',
             affection: 2,
             maxHp: 6,
-            reply: '「앗…! 지, 지금 반칙이에요… 심장이 터질 것 같잖아요…」 (세라피나와의 유대가 최고조에 달했습니다!)'
+            reply: '「앗…! 지, 지금 반칙이에요… 심장이 터질 것 같잖아요…」 (세라피나와의 유대가 깊어졌습니다!)'
+          }
+        ]
+      },
+      {
+        stage: 3,
+        title: '은빛 갑주 아래 숨겨진 고백',
+        expression: 'awakened',
+        prose:
+          '결전을 앞둔 새벽, 성채 옥상에서 바람을 맞던 세라피나가 뒤를 돌아보며 눈부신 확신과 수줍음이 뒤섞인 표정으로 당신을 바라봅니다.',
+        quote: '「전쟁이 끝나도, 왕관이 어디에 놓이든… 제 시선이 향하는 곳은 언제나 당신뿐이에요. 이제 숨기지 않을래요.」',
+        choices: [
+          {
+            label: '「나 역시 언제나 네 곁에 있을게, 세라피나.」 (호감도 +2 · 최대 체력 +8 · 질서 +1)',
+            affection: 2,
+            maxHp: 8,
+            covenant: { order: 1 },
+            reply: '「…사랑해요. 세상의 어떤 성검보다도 단단한 마음으로 당신을 지킬게요!」'
           }
         ]
       }
@@ -105,6 +122,23 @@ export const HEROINES = {
             reply: '「…바보. 이러면 마력 제어가 안 되잖아… 조금만 더 이대로 있자.」'
           }
         ]
+      },
+      {
+        stage: 3,
+        title: '확률마저 포기한 단 하나의 진심',
+        expression: 'awakened',
+        prose:
+          '유성우가 쏟아지는 밤하늘 아래, 리리스벨이 처음으로 장난기를 거두고 진지하고도 달콤한 미소로 당신을 마주 봅니다.',
+        quote: '「수백만 번의 확률 시뮬레이션을 돌려봤지만… 네 옆에 서는 것보다 완벽한 답은 없었어.」',
+        choices: [
+          {
+            label: '「나도 수백만 번을 다시 태어나도 너를 고를 거야.」 (호감도 +2 · 갬빗 토큰 +2 · 혼돈 +1)',
+            affection: 2,
+            gambitTokens: 2,
+            covenant: { chaos: 1 },
+            reply: '「…치사해. 그런 말 하면 마녀 체면이고 뭐고 다 녹아버리잖아… 완전 좋아해!」'
+          }
+        ]
       }
     ]
   },
@@ -159,6 +193,23 @@ export const HEROINES = {
             reply: '「…네. 죽음이 갈라놓을 때까지, 아니 그 너머에서도 당신의 그림자가 되겠습니다.」'
           }
         ]
+      },
+      {
+        stage: 3,
+        title: '동백꽃이 피어난 밤의 약속',
+        expression: 'smile',
+        prose:
+          '아야메가 품속에서 조심스럽게 붉은 동백꽃 한 송이를 꺼내 당신의 가슴에 꽂아줍니다. 흔들림 없던 검객의 눈동자가 부드럽게 빛납니다.',
+        quote: '「전에는 칼을 쥔 손만 알고 있었지만… 지금은 당신의 손을 잡는 법을 배웠습니다. 놓지 말아 주세요.」',
+        choices: [
+          {
+            label: '아야메의 손을 꼭 잡고 절대 놓지 않겠다고 속삭인다 (호감도 +2 · 최대 체력 +8 · 심연 +1)',
+            affection: 2,
+            maxHp: 8,
+            covenant: { abyss: 1 },
+            reply: '「…예. 당신이 계신 곳이라면, 어디든 제 안식처입니다.」'
+          }
+        ]
       }
     ]
   },
@@ -170,7 +221,7 @@ export const HEROINES = {
     archetype: '자애롭고 위험한 집착의 수녀',
     preferredAxis: 'order',
     assistName: '구원의 성가 · 치유의 빛',
-    assistDesc: '전투 지원: 체력 12 회복 + 저주/약화 정화(방어 +8)',
+    assistDesc: '전투 지원: 체력 12 회복 + 방어도 +8',
     endingTitle: '히로인 트루 엔딩: 성녀의 타락과 구원의 기도',
     endingSubtitle: '클레어와 함께 금단의 성당에서 영원한 안식을 나눈 연인',
     endingProse:
@@ -211,6 +262,23 @@ export const HEROINES = {
             affection: 2,
             maxHp: 6,
             reply: '「아아… 이 온기, 영원히 놓아주지 않을 거예요…♡」'
+          }
+        ]
+      },
+      {
+        stage: 3,
+        title: '축복받은 타락의 종소리',
+        expression: 'awakened',
+        prose:
+          '새벽 종소리가 울려 퍼지는 예배당에서 클레어가 당신의 목에 작은 묵주를 걸어주며 눈을 반짝입니다.',
+        quote: '「이 묵주는 오직 당신만을 묶는 달콤한 족쇄예요. 영원히 제 곁에서만 숨 쉬어 주세요♡」',
+        choices: [
+          {
+            label: '클레어의 기도를 받아들이고 입을 맞춘다 (호감도 +2 · 최대 체력 +8 · 체력 +12)',
+            affection: 2,
+            maxHp: 8,
+            heal: 12,
+            reply: '「후훗… 이제 완벽히 우리 둘만의 세상이 되었네요♡」'
           }
         ]
       }
@@ -267,6 +335,23 @@ export const HEROINES = {
             reply: '「헤헤… 최고야. 이제부터 네 지갑도, 네 운명도 내가 전부 책임질게!」'
           }
         ]
+      },
+      {
+        stage: 3,
+        title: '은빛 꼬리가 전하는 진심',
+        expression: 'awakened',
+        prose:
+          '마차 지붕 위 별빛 아래에서 녹티스가 여우 꼬리를 폭신하게 감싸며 살짝 떨리는 목소리로 말합니다.',
+        quote: '「계산기를 두드려 봐도… 너랑 같이 웃는 시간이 세상에서 제일 수지맞는 장사였어.」',
+        choices: [
+          {
+            label: '「평생 이윤 100%를 너에게 줄게, 녹티스.」 (호감도 +2 · 금화 +60G · 혼돈 +1)',
+            affection: 2,
+            gold: 60,
+            covenant: { chaos: 1 },
+            reply: '「으윽, 심쿵사할 것 같잖아…! 자, 여기 특별 보너스까지 싹 다 줄게!」'
+          }
+        ]
       }
     ]
   },
@@ -319,6 +404,23 @@ export const HEROINES = {
             affection: 2,
             gambitTokens: 1,
             reply: '「…정말이지? 약속 어기면 반역죄로 평생 내 곁에 가둬둘 테니까 각오해!」'
+          }
+        ]
+      },
+      {
+        stage: 3,
+        title: '황녀의 비밀 일기와 진심',
+        expression: 'awakened',
+        prose:
+          '이졸데가 소중히 품고 있던 황금빛 찻잔을 내려놓고 두 손을 모은 채 당신을 똑바로 바라봅니다.',
+        quote: '「짐은 황제이기 이전에… 네 앞에서만 약해지는 한 명의 소녀란다. 그러니 절대 떠나지 마.」',
+        choices: [
+          {
+            label: '이졸데의 손을 잡고 영원히 함께하겠다고 무릎 꿇는다 (호감도 +2 · 최대 체력 +8 · 심연 +1)',
+            affection: 2,
+            maxHp: 8,
+            covenant: { abyss: 1 },
+            reply: '「…바보. 그런 식으로 눈을 맞추면… 짐이 먼저 무너져버리잖아… 사랑해.」'
           }
         ]
       }
