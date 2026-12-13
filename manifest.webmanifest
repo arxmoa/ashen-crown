@@ -1,0 +1,17 @@
+{
+  "name": "ASHEN CROWN — 잿빛 왕관: 균열의 연대기",
+  "short_name": "Ashen Crown",
+  "description": "RIFT GAMBIT 후속작: 운명의 룬 주사위 확률과 성약 분기 스토리가 결합된 다크 판타지 전략 로그라이트",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0d0f14",
+  "theme_color": "#0d0f14",
+  "icons": [
+    {
+      "src": "./assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
