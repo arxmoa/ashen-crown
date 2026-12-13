@@ -1,18 +1,19 @@
 :root {
-  --bg-obsidian: #0a0b10;
-  --bg-surface: rgba(18, 22, 33, 0.88);
-  --bg-elevated: rgba(27, 33, 49, 0.92);
-  --bg-card: rgba(22, 27, 40, 0.95);
-  --border-subtle: rgba(212, 168, 83, 0.22);
-  --border-strong: rgba(244, 212, 131, 0.58);
+  --bg-obsidian: #0d0b14;
+  --bg-surface: rgba(21, 18, 33, 0.9);
+  --bg-elevated: rgba(31, 26, 48, 0.94);
+  --bg-card: rgba(26, 22, 41, 0.96);
+  --border-subtle: rgba(232, 185, 115, 0.24);
+  --border-strong: rgba(249, 216, 156, 0.6);
 
-  --text-primary: #f5f2eb;
-  --text-secondary: #b2bacb;
-  --text-muted: #737d92;
+  --text-primary: #f8f4ee;
+  --text-secondary: #c2bad0;
+  --text-muted: #847b96;
 
-  --accent-gold: #d4a853;
-  --accent-gold-bright: #f7dc94;
-  --accent-crimson: #ef4444;
+  --accent-gold: #e2b05e;
+  --accent-gold-bright: #fae0a8;
+  --accent-rose: #f472b6;
+  --accent-crimson: #fb7185;
   --accent-arcane: #38bdf8;
   --accent-emerald: #34d399;
   --accent-abyss: #c084fc;
@@ -28,6 +29,6 @@
   --radius-sm: 8px;
   --radius-md: 14px;
   --radius-lg: 20px;
-  --shadow-card: 0 14px 36px rgba(0, 0, 0, 0.65);
-  --shadow-glow-gold: 0 0 24px rgba(212, 168, 83, 0.25);
+  --shadow-card: 0 16px 38px rgba(0, 0, 0, 0.65);
+  --shadow-glow-gold: 0 0 28px rgba(244, 114, 182, 0.16), 0 0 24px rgba(226, 176, 94, 0.2);
 }

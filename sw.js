@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ashen-crown-v2.0.0';
+const CACHE_NAME = 'ashen-crown-v3.0.0';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -12,11 +12,11 @@ const CORE_ASSETS = [
   './src/main.js',
   './src/core/rng.js',
   './src/core/run-state.js',
-  './src/core/map-gen.js',
   './src/core/narrative.js',
   './src/battle/engine.js',
   './src/data/origins.js',
   './src/data/classes.js',
+  './src/data/heroines.js',
   './src/data/cards.js',
   './src/data/relics.js',
   './src/data/enemies.js',

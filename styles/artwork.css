@@ -1,21 +1,55 @@
-/* Bespoke SVG portraits, enemy silhouettes, animated dice & combat FX */
+/* Bespoke 2D Anime Bishoujo Portraits, Visual Novel Stage & Animated FX */
 
 .portrait-frame {
-  width: 76px;
-  height: 76px;
+  width: 92px;
+  height: 104px;
   border-radius: 14px;
-  background: radial-gradient(circle at 50% 35%, rgba(212, 168, 83, 0.2), rgba(10, 11, 16, 0.95));
+  background: radial-gradient(circle at 50% 25%, rgba(244, 114, 182, 0.22), rgba(13, 11, 20, 0.96));
   border: 1px solid var(--border-strong);
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: center;
   flex-shrink: 0;
-  box-shadow: inset 0 0 14px rgba(0, 0, 0, 0.75);
+  overflow: hidden;
+  box-shadow: inset 0 0 16px rgba(0, 0, 0, 0.75);
 }
 
 .portrait-frame svg {
-  width: 64px;
-  height: 64px;
+  width: 90px;
+  height: 102px;
+  display: block;
+}
+
+.portrait-frame.sm {
+  width: 62px;
+  height: 70px;
+  border-radius: 12px;
+}
+
+.portrait-frame.sm svg {
+  width: 60px;
+  height: 68px;
+}
+
+.vn-stage-portrait {
+  width: 148px;
+  height: 168px;
+  border-radius: 18px;
+  background: radial-gradient(circle at 50% 22%, rgba(244, 114, 182, 0.28), rgba(15, 12, 26, 0.98));
+  border: 2px solid var(--accent-rose);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65), 0 0 22px rgba(244, 114, 182, 0.22);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  flex-shrink: 0;
+  overflow: hidden;
+  animation: floatIdle 3.6s ease-in-out infinite;
+}
+
+.vn-stage-portrait svg {
+  width: 144px;
+  height: 164px;
+  display: block;
 }
 
 .enemy-stage {
@@ -25,21 +59,23 @@
 }
 
 .enemy-art-box {
-  width: 88px;
-  height: 88px;
+  width: 104px;
+  height: 116px;
   border-radius: 16px;
-  background: radial-gradient(circle at 50% 40%, rgba(239, 68, 68, 0.22), rgba(10, 11, 16, 0.96));
-  border: 1px solid rgba(239, 68, 68, 0.45);
+  background: radial-gradient(circle at 50% 30%, rgba(244, 114, 182, 0.26), rgba(13, 11, 20, 0.96));
+  border: 1px solid rgba(251, 113, 133, 0.55);
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: center;
   flex-shrink: 0;
+  overflow: hidden;
   animation: floatIdle 3.2s ease-in-out infinite;
 }
 
 .enemy-art-box svg {
-  width: 74px;
-  height: 74px;
+  width: 100px;
+  height: 112px;
+  display: block;
 }
 
 @keyframes floatIdle {
@@ -60,11 +96,11 @@
 
 .scene-banner {
   width: 100%;
-  height: 132px;
+  height: 126px;
   border-radius: var(--radius-md);
   border: 1px solid var(--border-strong);
   overflow: hidden;
-  background: #0b0d14;
+  background: #0d0b14;
   box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.85);
 }
 
@@ -79,7 +115,7 @@
   width: 66px;
   height: 66px;
   border-radius: 14px;
-  background: linear-gradient(145deg, #1e2436 0%, #0d1018 100%);
+  background: linear-gradient(145deg, #221d38 0%, #0d0b14 100%);
   border: 2px solid var(--accent-gold);
   box-shadow: 0 6px 14px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.14);
   display: flex;
@@ -108,9 +144,9 @@
 
 /* Card Rarity & Foil Shimmer */
 .tactical-card.rarity-rare {
-  border-color: rgba(244, 212, 131, 0.65);
-  background: linear-gradient(155deg, rgba(38, 33, 52, 0.96), rgba(18, 21, 32, 0.98));
-  box-shadow: 0 8px 22px rgba(212, 168, 83, 0.18);
+  border-color: rgba(249, 216, 156, 0.65);
+  background: linear-gradient(155deg, rgba(44, 33, 58, 0.96), rgba(18, 16, 30, 0.98));
+  box-shadow: 0 8px 22px rgba(226, 176, 94, 0.18);
 }
 
 .tactical-card.rarity-uncommon {
@@ -119,14 +155,14 @@
 
 .tactical-card.type-curse {
   border-color: rgba(192, 132, 252, 0.55);
-  background: linear-gradient(155deg, rgba(42, 18, 52, 0.95), rgba(15, 12, 22, 0.98));
+  background: linear-gradient(155deg, rgba(46, 18, 54, 0.95), rgba(15, 12, 22, 0.98));
 }
 
 .fx-banner {
-  padding: 7px 12px;
+  padding: 8px 12px;
   border-radius: var(--radius-sm);
-  background: linear-gradient(90deg, rgba(212, 168, 83, 0.2), rgba(56, 189, 248, 0.16));
-  border: 1px solid rgba(244, 212, 131, 0.4);
+  background: linear-gradient(90deg, rgba(244, 114, 182, 0.2), rgba(56, 189, 248, 0.16));
+  border: 1px solid rgba(244, 114, 182, 0.42);
   font-family: var(--font-mono);
   font-size: 0.82rem;
   color: var(--accent-gold-bright);
