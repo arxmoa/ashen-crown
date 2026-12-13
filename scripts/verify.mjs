@@ -9,6 +9,7 @@ const REQUIRED_FILES = [
   'assets/icon.svg',
   'styles/tokens.css',
   'styles/layout.css',
+  'styles/artwork.css',
   'styles/battle.css',
   'styles/story.css',
   'src/main.js',
@@ -17,6 +18,7 @@ const REQUIRED_FILES = [
   'src/core/map-gen.js',
   'src/core/narrative.js',
   'src/battle/engine.js',
+  'src/data/origins.js',
   'src/data/classes.js',
   'src/data/cards.js',
   'src/data/relics.js',
@@ -24,6 +26,8 @@ const REQUIRED_FILES = [
   'src/data/events.js',
   'src/platform/storage.js',
   'src/platform/audio.js',
+  'src/ui/ambient-canvas.js',
+  'src/ui/artwork.js',
   'src/ui/app-view.js'
 ];
 
@@ -42,7 +46,6 @@ if (!manifest.name || !manifest.start_url) {
   errors += 1;
 }
 
-// Verify relative ESM imports resolve
 for (const rel of REQUIRED_FILES.filter((f) => f.endsWith('.js'))) {
   const src = fs.readFileSync(rel, 'utf8');
   const importMatches = [...src.matchAll(/from\s+['"](\.[^'"]+)['"]/g)];

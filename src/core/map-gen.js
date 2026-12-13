@@ -1,10 +1,11 @@
-// Procedural 6-floor branching DAG map generator per Act
+// Procedural 6-floor branching DAG map generator with shops & route scouting
 
 const NODE_META = {
   battle: { icon: '⚔️', label: '전초전' },
   elite: { icon: '💀', label: '정예 수호자' },
   event: { icon: '📜', label: '연대기 사건' },
   shrine: { icon: '🎲', label: '운명의 제단' },
+  shop: { icon: '⚖️', label: '방랑 암시장' },
   camp: { icon: '🏕️', label: '성채 야영지' },
   boss: { icon: '👑', label: '막의 군주' }
 };
@@ -37,13 +38,14 @@ export function generateActMap(rng, act) {
       if (f === 0) {
         type = 'battle';
       } else if (f === 4) {
-        type = i % 2 === 0 ? 'camp' : 'shrine';
+        type = i % 2 === 0 ? 'camp' : 'shop';
       } else {
         const roll = rng.next();
-        if (roll < 0.36) type = 'battle';
-        else if (roll < 0.62) type = 'event';
-        else if (roll < 0.8) type = 'shrine';
-        else if (roll < 0.92 && f >= 2) type = 'elite';
+        if (roll < 0.3) type = 'battle';
+        else if (roll < 0.54) type = 'event';
+        else if (roll < 0.7) type = 'shrine';
+        else if (roll < 0.84) type = 'shop';
+        else if (roll < 0.94 && f >= 2) type = 'elite';
         else type = 'camp';
       }
       row.push({
@@ -60,14 +62,13 @@ export function generateActMap(rng, act) {
     floors.push(row);
   }
 
-  // Connect edges cleanly so every node has >=1 outgoing and >=1 incoming edge
   for (let f = 0; f < totalFloors - 1; f++) {
     const curr = floors[f];
     const next = floors[f + 1];
     curr.forEach((node, idx) => {
       const primary = Math.min(next.length - 1, Math.floor((idx / curr.length) * next.length));
       node.nextIds.push(next[primary].id);
-      if (next.length > 1 && rng.chance(0.55)) {
+      if (next.length > 1 && rng.chance(0.58)) {
         const alt = (primary + 1) % next.length;
         if (!node.nextIds.includes(next[alt].id)) {
           node.nextIds.push(next[alt].id);
@@ -75,7 +76,6 @@ export function generateActMap(rng, act) {
       }
     });
 
-    // Guarantee every next-floor node is reachable
     next.forEach((target, tIdx) => {
       const hasParent = curr.some((p) => p.nextIds.includes(target.id));
       if (!hasParent) {
@@ -86,4 +86,19 @@ export function generateActMap(rng, act) {
   }
 
   return floors;
+}
+
+export function rerollUpcomingNodes(rng, run) {
+  const nextFloorIdx = run.currentNodeId ? run.floor + 1 : 0;
+  if (nextFloorIdx >= 5 || !run.map[nextFloorIdx]) return false;
+  const mutableTypes = ['battle', 'event', 'shrine', 'shop', 'elite', 'camp'];
+  run.map[nextFloorIdx].forEach((node) => {
+    if (node.type === 'boss') return;
+    const candidates = mutableTypes.filter((t) => t !== node.type);
+    const chosen = rng.pick(candidates);
+    node.type = chosen;
+    node.icon = NODE_META[chosen].icon;
+    node.label = NODE_META[chosen].label;
+  });
+  return true;
 }

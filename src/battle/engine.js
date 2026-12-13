@@ -81,9 +81,19 @@ export function initBattle(rng, state, enemy) {
     state.hp = Math.max(1, state.hp - 4);
   }
 
+  // Scale enemy HP by Ascension & Fate Overload modifier
+  const ascHpScale = 1 + (state.ascension || 0) * 0.1 + (state.modifier === 'fate_overload' ? 0.2 : 0);
+  const scaledEnemy = {
+    ...enemy,
+    maxHp: Math.round(enemy.maxHp * ascHpScale),
+    hp: Math.round(enemy.maxHp * ascHpScale),
+    strength: enemy.strength + ((state.ascension || 0) >= 4 ? 1 : 0)
+  };
+
   const battle = {
     status: 'ongoing',
     turns: 1,
+    lastFx: '',
     player: {
       block: startBlock,
       ap: startAp,
@@ -92,13 +102,14 @@ export function initBattle(rng, state, enemy) {
       tempCritBoost: 0,
       fateDice: rollFateDice(rng),
       lockedIndices: [],
-      gambitUsedThisTurn: false
+      gambitUsedThisTurn: false,
+      invocationUsed: false
     },
-    enemy: { ...enemy },
+    enemy: scaledEnemy,
     drawPile,
     hand: [],
     discardPile: [],
-    logs: [`전투 개시: [${enemy.name}]이(가) 앞을 가로막습니다!`]
+    logs: [`전투 개시: [${scaledEnemy.name}]이(가) 앞을 가로막습니다!`]
   };
 
   const initialDraw = 5 + (state.relics.includes('chronicle_quill') ? 1 : 0);
@@ -118,7 +129,8 @@ export function toggleLockDie(battle, dieIndex) {
 
 export function executeFateGambit(rng, battle, state) {
   if (battle.status !== 'ongoing') return { ok: false };
-  if (state.gambitTokens <= 0) {
+  const isFreeOverload = state.modifier === 'fate_overload';
+  if (!isFreeOverload && state.gambitTokens <= 0) {
     battle.logs.unshift('갬빗 토큰이 부족합니다.');
     return { ok: false };
   }
@@ -128,7 +140,9 @@ export function executeFateGambit(rng, battle, state) {
   }
 
   const odds = getBattleOdds(battle, state);
-  state.gambitTokens -= 1;
+  if (!isFreeOverload) {
+    state.gambitTokens -= 1;
+  }
   state.stats.gambitsAttempted += 1;
   battle.player.gambitUsedThisTurn = true;
   battle.player.fateDice = rollFateDice(
@@ -146,17 +160,46 @@ export function executeFateGambit(rng, battle, state) {
       battle.player.ap += 1;
       drawCards(rng, battle, 1);
     }
-    battle.logs.unshift(
-      `🎲 [운명 갬빗 성공! (${Math.round(odds.gambitSuccessProb * 100)}%)] 치명타율 +25%, 힘 +1!`
-    );
+    const msg = `🎲 [운명 갬빗 성공! (${Math.round(odds.gambitSuccessProb * 100)}%)] 치명타율 +25%, 힘 +1!`;
+    battle.lastFx = msg;
+    battle.logs.unshift(msg);
     return { ok: true, won: true };
   } else {
     state.hp = Math.max(1, state.hp - 4);
-    battle.logs.unshift(
-      `💥 [갬빗 역풍! (${Math.round(odds.backlashProb * 100)}%)] 에테르 반동으로 체력 4 피해!`
-    );
+    const msg = `💥 [갬빗 역풍! (${Math.round(odds.backlashProb * 100)}%)] 에테르 반동으로 체력 4 피해!`;
+    battle.lastFx = msg;
+    battle.logs.unshift(msg);
     return { ok: true, won: false };
   }
+}
+
+export function invokeCovenantPower(rng, battle, state, axis) {
+  if (battle.status !== 'ongoing' || battle.player.invocationUsed) return { ok: false };
+  if ((state.covenant[axis] || 0) < 3) return { ok: false };
+
+  battle.player.invocationUsed = true;
+  if (axis === 'order') {
+    battle.player.block += 16;
+    battle.player.strength += 1;
+    battle.lastFx = '☀️ [성약 권능: 질서의 대성벽] 방어도 +16 & 힘 +1!';
+  } else if (axis === 'chaos') {
+    battle.player.fateDice = rollFateDice(rng, battle.player.lockedIndices, battle.player.fateDice);
+    battle.player.ap += 1;
+    drawCards(rng, battle, 2);
+    battle.lastFx = '🌀 [성약 권능: 혼돈의 소용돌이] 주사위 재굴림 + AP +1 + 카드 2장 드로우!';
+  } else if (axis === 'abyss') {
+    battle.enemy.hp = Math.max(0, battle.enemy.hp - 18);
+    state.hp = Math.min(state.maxHp, state.hp + 7);
+    battle.lastFx = '🌑 [성약 권능: 심연의 포식] 방어 무시 18 피해 & 체력 7 흡수!';
+  }
+  battle.logs.unshift(battle.lastFx);
+
+  if (battle.enemy.hp <= 0) {
+    battle.status = 'victory';
+    state.stats.battlesWon += 1;
+    state.gold += battle.enemy.goldReward;
+  }
+  return { ok: true };
 }
 
 export function playCard(rng, battle, state, handIndex) {
@@ -211,7 +254,9 @@ export function playCard(rng, battle, state, handIndex) {
   const { estBlock, odds } = previewCardEffect(battle, state, card);
   if (estBlock > 0) {
     battle.player.block += estBlock;
-    battle.logs.unshift(`🛡️ [${card.name}] 방어도 +${estBlock} 획득.`);
+    const msg = `🛡️ [${card.name}] 방어도 +${estBlock} 획득.`;
+    battle.lastFx = msg;
+    battle.logs.unshift(msg);
   }
 
   let critTriggered = false;
@@ -264,9 +309,9 @@ export function playCard(rng, battle, state, handIndex) {
       totalDealt += dmg;
     }
 
-    battle.logs.unshift(
-      `⚔️ [${card.name}] ${totalDealt} 피해${critTriggered ? ' ★치명타!' : ''} (공명 ×${odds.resonanceMultiplier})`
-    );
+    const msg = `⚔️ [${card.name}] ${totalDealt} 피해${critTriggered ? ' ★치명타!' : ''} (공명 ×${odds.resonanceMultiplier})`;
+    battle.lastFx = msg;
+    battle.logs.unshift(msg);
   }
 
   if (typeof card.draw === 'number') {
@@ -292,7 +337,6 @@ export function playCard(rng, battle, state, handIndex) {
 export function endPlayerTurn(rng, battle, state) {
   if (battle.status !== 'ongoing') return;
 
-  // End-of-turn curses in hand
   for (const card of battle.hand) {
     if (card.type === 'curse') {
       state.hp = Math.max(0, state.hp - 2);
@@ -307,7 +351,6 @@ export function endPlayerTurn(rng, battle, state) {
     return;
   }
 
-  // Enemy poison tick
   if (battle.enemy.poison > 0) {
     battle.enemy.hp = Math.max(0, battle.enemy.hp - battle.enemy.poison);
     battle.logs.unshift(`🧪 중독 피해로 [${battle.enemy.name}]에게 ${battle.enemy.poison} 피해.`);
@@ -320,7 +363,6 @@ export function endPlayerTurn(rng, battle, state) {
     }
   }
 
-  // Enemy executes current intent
   battle.enemy.block = 0;
   const intent = battle.enemy.intents[battle.enemy.intentIndex % battle.enemy.intents.length];
   if (intent.type === 'attack' || intent.type === 'heavy') {
@@ -329,12 +371,14 @@ export function endPlayerTurn(rng, battle, state) {
     const unblocked = rawDmg - blocked;
     battle.player.block -= blocked;
     state.hp = Math.max(0, state.hp - unblocked);
-    battle.logs.unshift(
-      `🔥 [${battle.enemy.name}]의 ${intent.label} → 방어 ${blocked}, 실피해 ${unblocked}!`
-    );
+    const msg = `🔥 [${battle.enemy.name}]의 ${intent.label} → 방어 ${blocked}, 실피해 ${unblocked}!`;
+    battle.lastFx = msg;
+    battle.logs.unshift(msg);
   } else if (intent.type === 'defend') {
     battle.enemy.block += intent.value;
-    if (battle.enemy.id === 'warden_of_cinders') battle.enemy.strength += 1;
+    if (intent.id === 'warden_of_cinders' || battle.enemy.id === 'warden_of_cinders') {
+      battle.enemy.strength += 1;
+    }
     battle.logs.unshift(`🛡️ [${battle.enemy.name}] ${intent.label}`);
   } else if (intent.type === 'buff') {
     battle.enemy.strength += intent.value;
@@ -352,7 +396,6 @@ export function endPlayerTurn(rng, battle, state) {
     return;
   }
 
-  // Advance turn
   if (battle.enemy.vulnerable > 0) battle.enemy.vulnerable -= 1;
   battle.enemy.intentIndex += 1;
   battle.turns += 1;
