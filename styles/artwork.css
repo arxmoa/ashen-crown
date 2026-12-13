@@ -1,54 +1,60 @@
-/* Chubby Amiya Dance (당끼 댄스) Inspired 2D Chibi SD Art & Groove Animations */
+/* Refined 2D Bishoujo Visual Novel Character Portraits, Expressions & Atmospheric Stage */
 
 .portrait-frame {
   width: 96px;
-  height: 104px;
-  border-radius: 20px;
-  background: radial-gradient(circle at 50% 35%, rgba(244, 114, 182, 0.26), rgba(18, 15, 29, 0.96));
-  border: 2px solid var(--border-strong);
+  height: 112px;
+  border-radius: 18px;
+  background: radial-gradient(circle at 50% 24%, rgba(244, 114, 182, 0.24), rgba(14, 11, 24, 0.96));
+  border: 1.5px solid var(--border-strong);
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: center;
   flex-shrink: 0;
   overflow: hidden;
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5), inset 0 0 12px rgba(255, 255, 255, 0.08);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55), inset 0 0 14px rgba(255, 255, 255, 0.06);
 }
 
 .portrait-frame svg {
   width: 92px;
-  height: 100px;
+  height: 108px;
   display: block;
 }
 
 .portrait-frame.sm {
   width: 64px;
-  height: 70px;
+  height: 74px;
   border-radius: 14px;
 }
 
 .portrait-frame.sm svg {
   width: 60px;
-  height: 66px;
+  height: 70px;
 }
 
 .vn-stage-portrait {
-  width: 152px;
-  height: 166px;
-  border-radius: 24px;
-  background: radial-gradient(circle at 50% 32%, rgba(244, 114, 182, 0.34), rgba(20, 16, 34, 0.98));
-  border: 2.5px solid var(--accent-gold-bright);
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65), 0 0 24px rgba(244, 114, 182, 0.28);
+  width: 176px;
+  height: 204px;
+  border-radius: 22px;
+  background: radial-gradient(circle at 50% 20%, rgba(251, 207, 232, 0.24), rgba(24, 18, 42, 0.94) 68%, rgba(12, 9, 20, 0.99) 100%);
+  border: 2px solid rgba(253, 224, 71, 0.72);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.7), 0 0 28px rgba(244, 114, 182, 0.25);
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: center;
   flex-shrink: 0;
   overflow: hidden;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
 
 .vn-stage-portrait svg {
-  width: 146px;
-  height: 160px;
+  width: 170px;
+  height: 198px;
   display: block;
+}
+
+.vn-stage-portrait.mood-blush,
+.vn-stage-portrait.mood-awakened {
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.72), 0 0 32px rgba(244, 114, 182, 0.42);
 }
 
 .enemy-stage {
@@ -58,132 +64,79 @@
 }
 
 .enemy-art-box {
-  width: 108px;
-  height: 118px;
-  border-radius: 22px;
-  background: radial-gradient(circle at 50% 35%, rgba(251, 113, 133, 0.28), rgba(18, 15, 29, 0.96));
-  border: 2px solid rgba(251, 113, 133, 0.6);
+  width: 112px;
+  height: 126px;
+  border-radius: 20px;
+  background: radial-gradient(circle at 50% 24%, rgba(251, 113, 133, 0.25), rgba(14, 11, 24, 0.96));
+  border: 1.5px solid rgba(251, 113, 133, 0.55);
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: center;
   flex-shrink: 0;
   overflow: hidden;
 }
 
 .enemy-art-box svg {
-  width: 102px;
-  height: 112px;
+  width: 106px;
+  height: 120px;
   display: block;
 }
 
-/* Chubby Dance Groove & Ear Wiggle Animations */
-.sd-dance-bob {
+/* Gentle Visual Novel Breathing & Sway */
+.vn-breath {
   transform-box: fill-box;
   transform-origin: center bottom;
-  animation: chubbyGroove 1.05s ease-in-out infinite;
+  animation: vnGentleBreath 3.2s ease-in-out infinite;
 }
 
-.sd-ear-left {
+.vn-hair-sway {
   transform-box: fill-box;
-  transform-origin: center bottom;
-  animation: earWiggleLeft 1.05s ease-in-out infinite;
+  transform-origin: top center;
+  animation: vnHairSway 3.8s ease-in-out infinite;
 }
 
-.sd-ear-right {
-  transform-box: fill-box;
-  transform-origin: center bottom;
-  animation: earWiggleRight 1.05s ease-in-out infinite;
+/* Optional Dance Boost Fever Mode (Victory / Gallery Encore) */
+.dance-boost-active .vn-breath {
+  animation: chubbyFeverHop 0.56s cubic-bezier(0.34, 1.56, 0.64, 1) infinite;
 }
 
-.sd-tail-sway {
-  transform-box: fill-box;
-  transform-origin: left center;
-  animation: tailSway 1.05s ease-in-out infinite;
-}
-
-/* Dance Boost Fever Mode (Victory / Gallery) */
-.dance-boost-active .sd-dance-bob {
-  animation: chubbyFeverHop 0.52s cubic-bezier(0.34, 1.56, 0.64, 1) infinite;
-}
-
-.dance-boost-active .sd-ear-left {
-  animation: earFeverLeft 0.52s ease-in-out infinite;
-}
-
-.dance-boost-active .sd-ear-right {
-  animation: earFeverRight 0.52s ease-in-out infinite;
-}
-
-.dance-boost-active .sd-tail-sway {
-  animation: tailFeverSpin 0.52s ease-in-out infinite;
+.dance-boost-active .vn-hair-sway {
+  animation: hairFeverSway 0.56s ease-in-out infinite;
 }
 
 .dance-fever-banner {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 7px 14px;
+  padding: 6px 14px;
   border-radius: 999px;
-  background: linear-gradient(90deg, rgba(244, 114, 182, 0.28), rgba(253, 224, 71, 0.26), rgba(56, 189, 248, 0.25));
+  background: linear-gradient(90deg, rgba(244, 114, 182, 0.25), rgba(253, 224, 71, 0.22));
   border: 1.5px solid var(--accent-gold-bright);
   color: var(--accent-gold-bright);
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   font-weight: 700;
-  box-shadow: 0 0 18px rgba(244, 114, 182, 0.35);
-  animation: feverPulse 1s ease-in-out infinite;
 }
 
-@keyframes feverPulse {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.025); }
+@keyframes vnGentleBreath {
+  0%, 100% { transform: translateY(0px) scaleY(1); }
+  50% { transform: translateY(-2.5px) scaleY(1.012); }
 }
 
-@keyframes chubbyGroove {
-  0%, 100% { transform: translateY(0px) scaleY(1) scaleX(1) rotate(0deg); }
-  25% { transform: translateY(-5px) scaleY(1.03) scaleX(0.98) rotate(-2.5deg); }
-  50% { transform: translateY(2px) scaleY(0.95) scaleX(1.04) rotate(0deg); }
-  75% { transform: translateY(-5px) scaleY(1.03) scaleX(0.98) rotate(2.5deg); }
+@keyframes vnHairSway {
+  0%, 100% { transform: rotate(-1.2deg); }
+  50% { transform: rotate(1.5deg); }
 }
 
 @keyframes chubbyFeverHop {
-  0%, 100% { transform: translateY(0px) scaleY(0.95) scaleX(1.05) rotate(0deg); }
-  25% { transform: translateY(-10px) scaleY(1.06) scaleX(0.96) rotate(-6deg); }
-  50% { transform: translateY(2px) scaleY(0.93) scaleX(1.06) rotate(0deg); }
-  75% { transform: translateY(-10px) scaleY(1.06) scaleX(0.96) rotate(6deg); }
+  0%, 100% { transform: translateY(0px) scaleY(0.96) scaleX(1.04) rotate(0deg); }
+  25% { transform: translateY(-8px) scaleY(1.05) scaleX(0.97) rotate(-4deg); }
+  50% { transform: translateY(2px) scaleY(0.94) scaleX(1.05) rotate(0deg); }
+  75% { transform: translateY(-8px) scaleY(1.05) scaleX(0.97) rotate(4deg); }
 }
 
-@keyframes earWiggleLeft {
-  0%, 100% { transform: rotate(0deg); }
-  25% { transform: rotate(-11deg); }
-  75% { transform: rotate(6deg); }
-}
-
-@keyframes earWiggleRight {
-  0%, 100% { transform: rotate(0deg); }
-  25% { transform: rotate(-6deg); }
-  75% { transform: rotate(11deg); }
-}
-
-@keyframes earFeverLeft {
-  0%, 100% { transform: rotate(4deg); }
-  25% { transform: rotate(-22deg); }
-  75% { transform: rotate(14deg); }
-}
-
-@keyframes earFeverRight {
-  0%, 100% { transform: rotate(-4deg); }
-  25% { transform: rotate(-14deg); }
-  75% { transform: rotate(22deg); }
-}
-
-@keyframes tailSway {
+@keyframes hairFeverSway {
   0%, 100% { transform: rotate(-8deg); }
-  50% { transform: rotate(10deg); }
-}
-
-@keyframes tailFeverSpin {
-  0%, 100% { transform: rotate(-18deg); }
-  50% { transform: rotate(22deg); }
+  50% { transform: rotate(9deg); }
 }
 
 .shake-hit {
@@ -201,10 +154,10 @@
   width: 100%;
   height: 118px;
   border-radius: var(--radius-md);
-  border: 2px solid var(--border-strong);
+  border: 1.5px solid var(--border-strong);
   overflow: hidden;
   background: #141024;
-  box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.7);
+  box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.72);
 }
 
 .scene-banner svg {
@@ -215,9 +168,9 @@
 
 /* Engraved Rune Dice */
 .fate-die {
-  width: 68px;
-  height: 68px;
-  border-radius: 16px;
+  width: 66px;
+  height: 66px;
+  border-radius: 15px;
   background: linear-gradient(145deg, #2b2247 0%, #131020 100%);
   border: 2px solid var(--accent-gold);
   box-shadow: 0 6px 14px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.18);

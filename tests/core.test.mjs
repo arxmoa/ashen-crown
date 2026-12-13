@@ -15,11 +15,10 @@ test('deterministic RNG produces identical sequences for identical seeds', () =>
   assert.equal(r1.next(), r2.next());
 });
 
-test('Chubby Amiya Dance SD SVG art renders with ear wiggle and dance groove classes', () => {
+test('bishoujo visual novel SVG portrait renders breathing & hair sway layers', () => {
   const svg = renderBishoujoSvg('seraphina', 'smile');
-  assert.ok(svg.includes('sd-dance-bob'));
-  assert.ok(svg.includes('sd-ear-left'));
-  assert.ok(svg.includes('sd-ear-right'));
+  assert.ok(svg.includes('vn-breath'));
+  assert.ok(svg.includes('vn-hair-sway'));
 });
 
 test('Fate Dice probability odds compute valid resonance & crit bounds', () => {

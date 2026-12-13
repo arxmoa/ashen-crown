@@ -1,276 +1,341 @@
-// Chubby Amiya Dance (당끼 댄스) inspired cute 2D Chibi SD SVG character generator
-// Big round chubby cheeks, long expressive floppy ears, stubby dancing limbs & thick ink outlines
+// Elegant 2D Bishoujo Visual Novel Character Portraits (Graceful Hair, Eyes, Costumes & Expressions)
 
-const CHIBI_CAST = {
+const BISHUOJO_CAST = {
   seraphina: {
-    furMain: '#eef2ff',
-    furShade: '#c7d2fe',
-    earInner: '#fda4af',
-    earStyle: 'long-floppy',
-    eyeColor: '#f59e0b',
-    cheekColor: '#fb7185',
+    hairMain: '#f1f5f9',
+    hairShade: '#94a3b8',
+    hairHighlight: '#ffffff',
+    hairStyle: 'hime-long',
+    eyeMain: '#f59e0b',
+    eyeDeep: '#b45309',
+    blush: '#fb7185',
     outfitMain: '#f8fafc',
-    outfitAccent: '#f59e0b',
-    propType: 'shield'
+    outfitSub: '#1e293b',
+    trim: '#eab308',
+    accessory: 'tiara'
   },
   lilithbelle: {
-    furMain: '#e9d5ff',
-    furShade: '#c084fc',
-    earInner: '#f472b6',
-    earStyle: 'wide-lop',
-    eyeColor: '#38bdf8',
-    cheekColor: '#f472b6',
+    hairMain: '#c084fc',
+    hairShade: '#6b21a8',
+    hairHighlight: '#f3e8ff',
+    hairStyle: 'twin-drills',
+    eyeMain: '#38bdf8',
+    eyeDeep: '#0369a1',
+    blush: '#f472b6',
     outfitMain: '#3b0764',
-    outfitAccent: '#fde047',
-    propType: 'wand'
+    outfitSub: '#1e1b4b',
+    trim: '#facc15',
+    accessory: 'witch-hat'
   },
   ayame: {
-    furMain: '#312e47',
-    furShade: '#1c192b',
-    earInner: '#fb7185',
-    earStyle: 'perky-point',
-    eyeColor: '#fb7185',
-    cheekColor: '#fb7185',
-    outfitMain: '#1e1b2e',
-    outfitAccent: '#f43f5e',
-    propType: 'dagger'
+    hairMain: '#272438',
+    hairShade: '#110f1c',
+    hairHighlight: '#64748b',
+    hairStyle: 'high-ponytail',
+    eyeMain: '#f43f5e',
+    eyeDeep: '#9f1239',
+    blush: '#fb7185',
+    outfitMain: '#1e182b',
+    outfitSub: '#4c0519',
+    trim: '#fb7185',
+    accessory: 'camellia-pin'
   },
   claire: {
-    furMain: '#fef3c7',
-    furShade: '#fde68a',
-    earInner: '#f9a8d4',
-    earStyle: 'long-floppy',
-    eyeColor: '#a855f7',
-    cheekColor: '#f472b6',
-    outfitMain: '#271c3a',
-    outfitAccent: '#f472b6',
-    propType: 'lantern'
+    hairMain: '#fde68a',
+    hairShade: '#d97706',
+    hairHighlight: '#fffbeb',
+    hairStyle: 'soft-bob',
+    eyeMain: '#a855f7',
+    eyeDeep: '#581c87',
+    blush: '#f472b6',
+    outfitMain: '#1f1a2e',
+    outfitSub: '#f8fafc',
+    trim: '#e9d5ff',
+    accessory: 'nun-veil'
   },
   noctis: {
-    furMain: '#fae8ff',
-    furShade: '#e879f9',
-    earInner: '#f472b6',
-    earStyle: 'perky-point',
-    eyeColor: '#f59e0b',
-    cheekColor: '#fb7185',
+    hairMain: '#f5d0fe',
+    hairShade: '#a21caf',
+    hairHighlight: '#fdf4ff',
+    hairStyle: 'side-braid',
+    eyeMain: '#fbbf24',
+    eyeDeep: '#b45309',
+    blush: '#fb7185',
     outfitMain: '#4a1d6b',
-    outfitAccent: '#fde047',
-    propType: 'wand'
+    outfitSub: '#1e1b2e',
+    trim: '#fde047',
+    accessory: 'fox-ears'
   },
   isolde: {
-    furMain: '#ffe4e6',
-    furShade: '#fda4af',
-    earInner: '#fb7185',
-    earStyle: 'long-floppy',
-    eyeColor: '#e11d48',
-    cheekColor: '#fb7185',
+    hairMain: '#fda4af',
+    hairShade: '#be123c',
+    hairHighlight: '#ffe4e6',
+    hairStyle: 'princess-curls',
+    eyeMain: '#e11d48',
+    eyeDeep: '#881337',
+    blush: '#fb7185',
     outfitMain: '#500724',
-    outfitAccent: '#fde047',
-    propType: 'crown'
+    outfitSub: '#1c1917',
+    trim: '#facc15',
+    accessory: 'royal-crown'
   },
   beatrice: {
-    furMain: '#ffedd5',
-    furShade: '#fdba74',
-    earInner: '#fb7185',
-    earStyle: 'wide-lop',
-    eyeColor: '#0284c7',
-    cheekColor: '#fb7185',
+    hairMain: '#fed7aa',
+    hairShade: '#ea580c',
+    hairHighlight: '#fff7ed',
+    hairStyle: 'high-ponytail',
+    eyeMain: '#0ea5e9',
+    eyeDeep: '#0369a1',
+    blush: '#fb7185',
     outfitMain: '#334155',
-    outfitAccent: '#fde047',
-    propType: 'shield'
+    outfitSub: '#0f172a',
+    trim: '#facc15',
+    accessory: 'camellia-pin'
   },
   rosalin: {
-    furMain: '#fecdd3',
-    furShade: '#fb7185',
-    earInner: '#ffe4e6',
-    earStyle: 'long-floppy',
-    eyeColor: '#be123c',
-    cheekColor: '#f43f5e',
-    outfitMain: '#291326',
-    outfitAccent: '#f472b6',
-    propType: 'lantern'
+    hairMain: '#fda4af',
+    hairShade: '#9f1239',
+    hairHighlight: '#ffe4e6',
+    hairStyle: 'hime-long',
+    eyeMain: '#e11d48',
+    eyeDeep: '#881337',
+    blush: '#f43f5e',
+    outfitMain: '#2b1024',
+    outfitSub: '#881337',
+    trim: '#f472b6',
+    accessory: 'nun-veil'
   },
   astrid: {
-    furMain: '#fee2e2',
-    furShade: '#f87171',
-    earInner: '#fde047',
-    earStyle: 'perky-point',
-    eyeColor: '#ea580c',
-    cheekColor: '#fb7185',
+    hairMain: '#fca5a5',
+    hairShade: '#b91c1c',
+    hairHighlight: '#fef2f2',
+    hairStyle: 'high-ponytail',
+    eyeMain: '#f97316',
+    eyeDeep: '#9a3412',
+    blush: '#fb7185',
     outfitMain: '#450a0a',
-    outfitAccent: '#fde047',
-    propType: 'crown'
+    outfitSub: '#18181b',
+    trim: '#facc15',
+    accessory: 'royal-crown'
   },
   selene: {
-    furMain: '#e0f2fe',
-    furShade: '#7dd3fc',
-    earInner: '#f472b6',
-    earStyle: 'long-floppy',
-    eyeColor: '#0369a1',
-    cheekColor: '#f472b6',
+    hairMain: '#bae6fd',
+    hairShade: '#0369a1',
+    hairHighlight: '#f0f9ff',
+    hairStyle: 'hime-long',
+    eyeMain: '#38bdf8',
+    eyeDeep: '#1e3a8a',
+    blush: '#f472b6',
     outfitMain: '#172554',
-    outfitAccent: '#fde047',
-    propType: 'wand'
+    outfitSub: '#0f172a',
+    trim: '#bae6fd',
+    accessory: 'tiara'
   },
   camilla: {
-    furMain: '#ede9fe',
-    furShade: '#a78bfa',
-    earInner: '#fbcfe8',
-    earStyle: 'wide-lop',
-    eyeColor: '#6d28d9',
-    cheekColor: '#f472b6',
+    hairMain: '#ddd6fe',
+    hairShade: '#6d28d9',
+    hairHighlight: '#f5f3ff',
+    hairStyle: 'princess-curls',
+    eyeMain: '#8b5cf6',
+    eyeDeep: '#4c1d95',
+    blush: '#f472b6',
     outfitMain: '#2e1065',
-    outfitAccent: '#e9d5ff',
-    propType: 'lantern'
+    outfitSub: '#1e1b4b',
+    trim: '#e9d5ff',
+    accessory: 'nun-veil'
   },
   aurelia: {
-    furMain: '#fef9c3',
-    furShade: '#fde047',
-    earInner: '#fb7185',
-    earStyle: 'long-floppy',
-    eyeColor: '#b45309',
-    cheekColor: '#fb7185',
+    hairMain: '#fef08a',
+    hairShade: '#b45309',
+    hairHighlight: '#fffff0',
+    hairStyle: 'princess-curls',
+    eyeMain: '#d97706',
+    eyeDeep: '#78350f',
+    blush: '#fb7185',
     outfitMain: '#3b2414',
-    outfitAccent: '#fde047',
-    propType: 'crown'
+    outfitSub: '#1c1917',
+    trim: '#facc15',
+    accessory: 'royal-crown'
   },
   velvet: {
-    furMain: '#f5d0fe',
-    furShade: '#d946ef',
-    earInner: '#fef08a',
-    earStyle: 'perky-point',
-    eyeColor: '#a21caf',
-    cheekColor: '#f472b6',
-    outfitMain: '#2b0d3d',
-    outfitAccent: '#fde047',
-    propType: 'dagger'
+    hairMain: '#f0abfc',
+    hairShade: '#86198f',
+    hairHighlight: '#fdf4ff',
+    hairStyle: 'twin-drills',
+    eyeMain: '#c026d3',
+    eyeDeep: '#701a75',
+    blush: '#f472b6',
+    outfitMain: '#2e1042',
+    outfitSub: '#13071e',
+    trim: '#facc15',
+    accessory: 'fox-ears'
   },
   elysia: {
-    furMain: '#fae8ff',
-    furShade: '#f0abfc',
-    earInner: '#fde047',
-    earStyle: 'long-floppy',
-    eyeColor: '#db2777',
-    cheekColor: '#fb7185',
-    outfitMain: '#26133d',
-    outfitAccent: '#fde047',
-    propType: 'crown'
+    hairMain: '#fae8ff',
+    hairShade: '#a21caf',
+    hairHighlight: '#ffffff',
+    hairStyle: 'princess-curls',
+    eyeMain: '#ec4899',
+    eyeDeep: '#831843',
+    blush: '#fb7185',
+    outfitMain: '#26123d',
+    outfitSub: '#11081c',
+    trim: '#fde047',
+    accessory: 'royal-crown'
   }
 };
 
 export function renderBishoujoSvg(charId = 'seraphina', expression = 'smile') {
-  const c = CHIBI_CAST[charId] || CHIBI_CAST.seraphina;
-  const strokeInk = '#161124';
+  const c = BISHUOJO_CAST[charId] || BISHUOJO_CAST.seraphina;
+  const ink = '#171226';
+  const uid = `${charId}_${expression}_${Math.random().toString(36).slice(2, 7)}`;
 
-  // Signature Chubby Amiya Dance floppy/lop/perky ears with animated wiggle
-  let leftEar = '';
-  let rightEar = '';
-  if (c.earStyle === 'perky-point') {
-    leftEar = `
-      <g class="sd-ear-left">
-        <path d="M40 34 L22 6 L48 26 Z" fill="${c.furMain}" stroke="${strokeInk}" stroke-width="3" stroke-linejoin="round" />
-        <path d="M39 30 L27 12 L44 26 Z" fill="${c.earInner}" />
+  let backHairSvg = '';
+  if (c.hairStyle === 'twin-drills') {
+    backHairSvg = `
+      <g class="vn-hair-sway">
+        <path d="M36 42 C16 44 12 82 24 114 C32 108 38 78 40 54 Z" fill="${c.hairShade}" stroke="${ink}" stroke-width="2.2" />
+        <path d="M84 42 C104 44 108 82 96 114 C88 108 82 78 80 54 Z" fill="${c.hairShade}" stroke="${ink}" stroke-width="2.2" />
+        <circle cx="35" cy="40" r="5" fill="${c.trim}" stroke="${ink}" stroke-width="1.8" />
+        <circle cx="85" cy="40" r="5" fill="${c.trim}" stroke="${ink}" stroke-width="1.8" />
       </g>
     `;
-    rightEar = `
-      <g class="sd-ear-right">
-        <path d="M80 34 L98 6 L72 26 Z" fill="${c.furMain}" stroke="${strokeInk}" stroke-width="3" stroke-linejoin="round" />
-        <path d="M81 30 L93 12 L76 26 Z" fill="${c.earInner}" />
+  } else if (c.hairStyle === 'high-ponytail') {
+    backHairSvg = `
+      <g class="vn-hair-sway">
+        <path d="M74 30 C102 28 112 68 96 112 C86 92 80 62 72 42 Z" fill="${c.hairShade}" stroke="${ink}" stroke-width="2.2" />
+        <path d="M34 44 C28 66 32 90 38 104" fill="none" stroke="${c.hairShade}" stroke-width="7" stroke-linecap="round" />
       </g>
     `;
-  } else if (c.earStyle === 'wide-lop') {
-    leftEar = `
-      <g class="sd-ear-left">
-        <path d="M36 36 C12 28 8 56 26 62 C34 64 38 48 36 36 Z" fill="${c.furShade}" stroke="${strokeInk}" stroke-width="3" />
-        <path d="M32 40 C18 36 16 52 27 56 Z" fill="${c.earInner}" />
+  } else if (c.hairStyle === 'princess-curls') {
+    backHairSvg = `
+      <g class="vn-hair-sway">
+        <path d="M34 38 C20 56 22 92 28 122 H92 C98 92 100 56 86 38 Z" fill="${c.hairShade}" stroke="${ink}" stroke-width="2.2" />
+        <path d="M26 78 C18 86 24 98 32 96 M94 78 C102 86 96 98 88 96" stroke="${c.hairMain}" stroke-width="6" stroke-linecap="round" fill="none" />
       </g>
     `;
-    rightEar = `
-      <g class="sd-ear-right">
-        <path d="M84 36 C108 28 112 56 94 62 C86 64 82 48 84 36 Z" fill="${c.furShade}" stroke="${strokeInk}" stroke-width="3" />
-        <path d="M88 40 C102 36 104 52 93 56 Z" fill="${c.earInner}" />
+  } else if (c.hairStyle === 'soft-bob') {
+    backHairSvg = `
+      <g class="vn-hair-sway">
+        <path d="M33 38 C24 56 26 82 38 92 H82 C94 82 96 56 87 38 Z" fill="${c.hairShade}" stroke="${ink}" stroke-width="2.2" />
+      </g>
+    `;
+  } else if (c.hairStyle === 'side-braid') {
+    backHairSvg = `
+      <g class="vn-hair-sway">
+        <path d="M35 38 C24 62 26 94 32 118 H88 C94 94 96 62 85 38 Z" fill="${c.hairShade}" stroke="${ink}" stroke-width="2.2" />
+        <path d="M86 58 Q104 78 96 112" stroke="${c.hairMain}" stroke-width="8" stroke-linecap="round" fill="none" />
       </g>
     `;
   } else {
-    // Classic long chubby floppy ears like Chubby Amiya Dance!
-    leftEar = `
-      <g class="sd-ear-left">
-        <path d="M38 35 C14 22 10 64 26 76 C35 82 40 56 38 35 Z" fill="${c.furShade}" stroke="${strokeInk}" stroke-width="3" />
-        <path d="M33 40 C19 32 17 58 27 68 Z" fill="${c.earInner}" />
-      </g>
-    `;
-    rightEar = `
-      <g class="sd-ear-right">
-        <path d="M82 35 C106 22 110 64 94 76 C85 82 80 56 82 35 Z" fill="${c.furShade}" stroke="${strokeInk}" stroke-width="3" />
-        <path d="M87 40 C101 32 103 58 93 68 Z" fill="${c.earInner}" />
+    // Graceful hime-long
+    backHairSvg = `
+      <g class="vn-hair-sway">
+        <path d="M34 36 C22 58 24 94 28 122 H92 C96 94 98 58 86 36 Z" fill="${c.hairShade}" stroke="${ink}" stroke-width="2.2" />
       </g>
     `;
   }
 
-  let crownOrBow = '';
-  if (c.propType === 'crown') {
-    crownOrBow = `<path d="M47 23 L52 11 L60 18 L68 11 L73 23 Z" fill="${c.outfitAccent}" stroke="${strokeInk}" stroke-width="2.4" stroke-linejoin="round" />`;
+  let crownOrHeadgear = '';
+  if (c.accessory === 'witch-hat') {
+    crownOrHeadgear = `
+      <ellipse cx="60" cy="28" rx="44" ry="8.5" fill="${c.outfitSub}" stroke="${ink}" stroke-width="2.2" />
+      <path d="M36 28 L57 3 L84 28 Z" fill="${c.outfitMain}" stroke="${ink}" stroke-width="2.2" stroke-linejoin="round" />
+      <path d="M45 22 H75" stroke="${c.trim}" stroke-width="3" />
+    `;
+  } else if (c.accessory === 'royal-crown' || c.accessory === 'tiara') {
+    crownOrHeadgear = `
+      <path d="M41 26 L47 13 L54 21 L60 10 L66 21 L73 13 L79 26 Z" fill="${c.trim}" stroke="${ink}" stroke-width="2" stroke-linejoin="round" />
+      <circle cx="60" cy="20" r="2.3" fill="${c.blush}" />
+    `;
+  } else if (c.accessory === 'fox-ears') {
+    crownOrHeadgear = `
+      <polygon points="35,32 27,8 49,24" fill="${c.hairMain}" stroke="${ink}" stroke-width="2.2" stroke-linejoin="round" />
+      <polygon points="36,28 31,13 46,24" fill="${c.blush}" />
+      <polygon points="85,32 93,8 71,24" fill="${c.hairMain}" stroke="${ink}" stroke-width="2.2" stroke-linejoin="round" />
+      <polygon points="84,28 89,13 74,24" fill="${c.blush}" />
+    `;
+  } else if (c.accessory === 'nun-veil') {
+    crownOrHeadgear = `
+      <path d="M32 34 Q60 14 88 34 L98 118 H22 Z" fill="rgba(255,255,255,0.12)" stroke="${c.trim}" stroke-width="1.8" />
+    `;
   } else {
-    crownOrBow = `
-      <path d="M51 22 L60 27 L69 22 L66 32 L60 28 L54 32 Z" fill="${c.outfitAccent}" stroke="${strokeInk}" stroke-width="2.2" stroke-linejoin="round" />
+    crownOrHeadgear = `
+      <circle cx="78" cy="28" r="5" fill="${c.blush}" stroke="${ink}" stroke-width="1.8" />
+      <circle cx="78" cy="28" r="2" fill="${c.trim}" />
     `;
   }
 
-  // Cute chubby mouth & expressive eyes
-  const isHappy = expression === 'smile' || expression === 'blush' || expression === 'awakened';
-  const mouthSvg =
-    expression === 'blush' || expression === 'awakened'
-      ? `<path d="M54 66 Q57 71 60 66 Q63 71 66 66" stroke="${strokeInk}" stroke-width="2.4" fill="none" stroke-linecap="round" />`
-      : isHappy
-      ? `<path d="M55 66 Q60 72 65 66 Z" fill="#fb7185" stroke="${strokeInk}" stroke-width="2.2" stroke-linejoin="round" />`
-      : `<path d="M56 67 Q60 69.5 64 67" stroke="${strokeInk}" stroke-width="2.4" fill="none" stroke-linecap="round" />`;
+  const isBlush = expression === 'blush' || expression === 'awakened';
+  const isFierce = expression === 'fierce';
+  const leftBrow = isFierce ? 'M43 47 L53 50' : expression === 'blush' ? 'M43 49 Q48 46 53 49' : 'M43 48 Q48 46 53 48';
+  const rightBrow = isFierce ? 'M77 47 L67 50' : expression === 'blush' ? 'M67 49 Q72 46 77 49' : 'M67 48 Q72 46 77 48';
+
+  const mouthPath =
+    expression === 'smile' || expression === 'blush' || expression === 'awakened'
+      ? `<path d="M55 71 Q60 76.5 65 71" fill="rgba(251,113,133,0.45)" stroke="#be123c" stroke-width="2" stroke-linecap="round" />`
+      : isFierce
+      ? `<path d="M56 72 Q60 69.5 64 72" fill="none" stroke="#9f1239" stroke-width="2" stroke-linecap="round" />`
+      : `<path d="M56.5 72 Q60 73.5 63.5 72" fill="none" stroke="#9f1239" stroke-width="1.9" stroke-linecap="round" />`;
 
   return `
-    <svg viewBox="0 0 120 128" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <g class="sd-dance-bob">
-        <!-- Swaying Chubby Tail -->
-        <g class="sd-tail-sway">
-          <path d="M82 94 C104 88 108 106 88 110 Z" fill="${c.furMain}" stroke="${strokeInk}" stroke-width="2.8" stroke-linejoin="round" />
-        </g>
+    <svg viewBox="0 0 120 138" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="skin_${uid}" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#fff4ee" />
+          <stop offset="100%" stop-color="#fad4c4" />
+        </linearGradient>
+        <linearGradient id="irisL_${uid}" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="${c.eyeMain}" />
+          <stop offset="100%" stop-color="${c.eyeDeep}" />
+        </linearGradient>
+      </defs>
 
-        <!-- Floppy / Perky Ears -->
-        ${leftEar}
-        ${rightEar}
+      ${backHairSvg}
 
-        <!-- Chubby Stubby Dancing Legs -->
-        <ellipse cx="47" cy="112" rx="10" ry="8" fill="${c.furMain}" stroke="${strokeInk}" stroke-width="2.8" />
-        <ellipse cx="73" cy="112" rx="10" ry="8" fill="${c.furMain}" stroke="${strokeInk}" stroke-width="2.8" />
+      <g class="vn-breath">
+        <!-- Neck & Graceful Bishoujo Collar -->
+        <rect x="54" y="76" width="12" height="16" rx="5" fill="url(#skin_${uid})" stroke="${ink}" stroke-width="1.8" />
+        <path d="M24 138 C26 104 40 92 60 92 C80 92 94 104 96 138 Z" fill="${c.outfitMain}" stroke="${ink}" stroke-width="2.2" />
+        <path d="M45 92 L60 116 L75 92" fill="${c.outfitSub}" stroke="${c.trim}" stroke-width="2" />
+        <path d="M51 98 L60 104 L69 98 L66 109 L60 105 L54 109 Z" fill="${c.trim}" stroke="${ink}" stroke-width="1.5" />
 
-        <!-- Round Plump Chibi Torso / Dress -->
-        <ellipse cx="60" cy="92" rx="25" ry="20" fill="${c.outfitMain}" stroke="${strokeInk}" stroke-width="3" />
-        <path d="M44 82 L60 95 L76 82" stroke="${c.outfitAccent}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+        <!-- Slender Bishoujo Face -->
+        <path d="M39 46 C39 28 81 28 81 46 C81 66 71 80 60 81 C49 80 39 66 39 46 Z" fill="url(#skin_${uid})" stroke="${ink}" stroke-width="2.2" />
 
-        <!-- Stubby Dancing Arms -->
-        <ellipse cx="32" cy="88" rx="9" ry="7" transform="rotate(-24 32 88)" fill="${c.furMain}" stroke="${strokeInk}" stroke-width="2.8" />
-        <ellipse cx="88" cy="88" rx="9" ry="7" transform="rotate(24 88 88)" fill="${c.furMain}" stroke="${strokeInk}" stroke-width="2.8" />
+        <!-- Cheek Blush -->
+        <ellipse cx="45.5" cy="63" rx="5.5" ry="2.6" fill="${c.blush}" opacity="${isBlush ? '0.52' : '0.26'}" />
+        <ellipse cx="74.5" cy="63" rx="5.5" ry="2.6" fill="${c.blush}" opacity="${isBlush ? '0.52' : '0.26'}" />
 
-        <!-- Extra-Plump Chubby SD Head -->
-        <ellipse cx="60" cy="52" rx="31" ry="27" fill="${c.furMain}" stroke="${strokeInk}" stroke-width="3.2" />
+        <!-- Eyebrows -->
+        <path d="${leftBrow}" stroke="${c.hairShade}" stroke-width="1.8" stroke-linecap="round" />
+        <path d="${rightBrow}" stroke="${c.hairShade}" stroke-width="1.8" stroke-linecap="round" />
 
-        <!-- Soft Bangs -->
-        <path d="M33 44 C38 28 82 28 87 44 C78 36 68 36 60 44 C52 36 42 36 33 44 Z" fill="${c.furShade}" stroke="${strokeInk}" stroke-width="2.4" stroke-linejoin="round" />
-        ${crownOrBow}
+        <!-- Left Anime Eye with Sparkle -->
+        <ellipse cx="48.5" cy="56" rx="5.6" ry="6.6" fill="#ffffff" stroke="${ink}" stroke-width="1.6" />
+        <ellipse cx="48.8" cy="56.5" rx="4.2" ry="5.3" fill="url(#irisL_${uid})" />
+        <circle cx="48.8" cy="57" r="2" fill="${ink}" />
+        <circle cx="46.8" cy="54" r="1.8" fill="#ffffff" />
+        <path d="M42.5 51.5 Q48.5 48 54.5 52" stroke="${ink}" stroke-width="2.4" stroke-linecap="round" />
 
-        <!-- Big Sparkly Chibi Eyes -->
-        <circle cx="47" cy="54" r="6.8" fill="${c.eyeColor}" stroke="${strokeInk}" stroke-width="2.4" />
-        <circle cx="44.8" cy="51.6" r="2.6" fill="#ffffff" />
-        <circle cx="49.2" cy="56.4" r="1.3" fill="#ffffff" />
+        <!-- Right Anime Eye with Sparkle -->
+        <ellipse cx="71.5" cy="56" rx="5.6" ry="6.6" fill="#ffffff" stroke="${ink}" stroke-width="1.6" />
+        <ellipse cx="71.2" cy="56.5" rx="4.2" ry="5.3" fill="url(#irisL_${uid})" />
+        <circle cx="71.2" cy="57" r="2" fill="${ink}" />
+        <circle cx="69.2" cy="54" r="1.8" fill="#ffffff" />
+        <path d="M65.5 52 Q71.5 48 77.5 51.5" stroke="${ink}" stroke-width="2.4" stroke-linecap="round" />
 
-        <circle cx="73" cy="54" r="6.8" fill="${c.eyeColor}" stroke="${strokeInk}" stroke-width="2.4" />
-        <circle cx="70.8" cy="51.6" r="2.6" fill="#ffffff" />
-        <circle cx="75.2" cy="56.4" r="1.3" fill="#ffffff" />
+        <!-- Delicate Nose & Mouth -->
+        <path d="M59.5 64 L60.3 66.5" stroke="#d49686" stroke-width="1.5" stroke-linecap="round" />
+        ${mouthPath}
 
-        <!-- Rosy Chubby Cheeks -->
-        <ellipse cx="39" cy="62" rx="5.5" ry="3.2" fill="${c.cheekColor}" opacity="0.65" />
-        <ellipse cx="81" cy="62" rx="5.5" ry="3.2" fill="${c.cheekColor}" opacity="0.65" />
+        <!-- Layered Front Bangs & Side Locks -->
+        <path d="M36 50 C35 25 85 25 84 50 C80 37 73 34 68 46 C65 35 62 33 60 47 C57 33 54 35 51 46 C46 34 39 37 36 50 Z" fill="${c.hairMain}" stroke="${ink}" stroke-width="2" stroke-linejoin="round" />
+        <path d="M37 44 Q34 68 42 84 Q43 64 42 48 Z" fill="${c.hairMain}" stroke="${ink}" stroke-width="1.8" />
+        <path d="M83 44 Q86 68 78 84 Q77 64 78 48 Z" fill="${c.hairMain}" stroke="${ink}" stroke-width="1.8" />
+        <path d="M45 36 Q60 31 75 36" stroke="${c.hairHighlight}" stroke-width="2" stroke-linecap="round" opacity="0.7" />
 
-        <!-- Cute Mouth -->
-        ${mouthSvg}
+        ${crownOrHeadgear}
       </g>
     </svg>
   `;

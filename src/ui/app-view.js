@@ -114,18 +114,18 @@ export function mountApp(root, ambientTheme = { setTheme() {} }) {
       ambientTheme.setTheme(1, 'order');
     }
 
-    const shouldBoost = ui.danceFeverActive || ui.screen === 'gallery' || ui.screen === 'reward';
+    const shouldBoost = ui.danceFeverActive || ui.screen === 'gallery';
     if (typeof document !== 'undefined' && document.body) {
       document.body.classList.toggle('dance-boost-active', shouldBoost);
     }
   }
 
   function renderDanceBoostBadge() {
-    const isFever = ui.danceFeverActive || ui.screen === 'gallery' || ui.screen === 'reward';
+    const isFever = ui.danceFeverActive || ui.screen === 'gallery';
     if (!isFever) return '';
     return `
       <div class="dance-fever-banner">
-        💃 통통 당끼 댄스 부스트 발동 중! (리듬 템포 UP · 찰랑귀 그루브 2배)
+        ✨ 비주얼 노벨 리듬 모드 (템포 UP · 모발·그루브 연출)
       </div>
     `;
   }
@@ -151,7 +151,7 @@ export function mountApp(root, ambientTheme = { setTheme() {} }) {
           </div>
           <button class="btn btn-sm" data-action="toggle-drawer" data-drawer="deck">🃏 덱 (${r.deck.length})</button>
           <button class="btn btn-sm" data-action="toggle-drawer" data-drawer="chronicle">📜 연대기 (${r.chronicleLog.length})</button>
-          <button class="btn btn-sm" data-action="toggle-bgm">${soundEngine.bgmActive ? '🎵 댄스 BGM ON' : '🎵 댄스 BGM'}</button>
+          <button class="btn btn-sm" data-action="toggle-bgm">${soundEngine.bgmActive ? '🎵 BGM ON' : '🎵 BGM'}</button>
           <button class="btn btn-sm" data-action="toggle-mute">${soundEngine.muted ? '🔇' : '🔊'}</button>
           <button class="btn btn-sm" data-action="quit-to-title">타이틀</button>
         </div>
@@ -257,11 +257,11 @@ export function mountApp(root, ambientTheme = { setTheme() {} }) {
     return `
       <section class="hero-panel">
         <div class="hero-header">
-          <div class="eyebrow">RIFT GAMBIT CHRONICLES · CHUBBY DANCE EDITION v4.1</div>
+          <div class="eyebrow">RIFT GAMBIT CHRONICLES · VISUAL NOVEL EDITION v5.0</div>
           <h1 class="hero-title">ASHEN CROWN : 잿빛 왕관과 별빛의 소녀들</h1>
           <p class="hero-subtitle">
-            통통한 SD 당끼 댄스 화풍과 경쾌한 리듬 루프가 함께하는 선택지 자유도 중심 판타지 전략 로그라이트.<br/>
-            파트너 히로인을 선택하고, 3단계 연애 인연 이벤트와 자유 행동으로 호감도를 쌓아 트루 엔딩에 도달하십시오.
+            정교한 2D 미소녀 비주얼 노벨 서사와 다중 선택지, 3단계 연애 대화로 엮어가는 다크 판타지 연대기.<br/>
+            파트너 히로인을 선택하고, 소녀들과의 대화와 자유로운 선택으로 각자의 트루 엔딩에 도달하십시오.
           </p>
         </div>
 
@@ -335,7 +335,7 @@ export function mountApp(root, ambientTheme = { setTheme() {} }) {
           }
           <button class="btn btn-gambit" data-action="open-gallery">🖼️ 히로인 & 엔딩 갤러리 (${unlockedHeroineCount}/${getAllHeroines().length} · 엔딩 ${gallery.unlockedEndings.length})</button>
           <button class="btn" data-action="toggle-drawer" data-drawer="codex">📖 엔딩 도감 (${codex.endings.length})</button>
-          <button class="btn" data-action="toggle-bgm">${soundEngine.bgmActive ? '🎵 댄스 BGM 끄기' : '🎵 댄스 BGM 켜기'}</button>
+          <button class="btn" data-action="toggle-bgm">${soundEngine.bgmActive ? '🎵 BGM 끄기' : '🎵 BGM 켜기'}</button>
         </div>
         ${renderDrawer()}
       </section>
@@ -365,7 +365,7 @@ export function mountApp(root, ambientTheme = { setTheme() {} }) {
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
           <div>
             <div class="eyebrow">MAIDEN & ENDING ARCHIVE GALLERY</div>
-            <h1 class="hero-title" style="font-size:1.75rem;text-align:left;margin-bottom:2px;">🖼️ 히로인 댄스 갤러리 & 엔딩 아카이브</h1>
+            <h1 class="hero-title" style="font-size:1.75rem;text-align:left;margin-bottom:2px;">🖼️ 히로인 갤러리 & 엔딩 아카이브</h1>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
             ${renderDanceBoostBadge()}
@@ -374,7 +374,7 @@ export function mountApp(root, ambientTheme = { setTheme() {} }) {
           </div>
         </div>
 
-        <div class="section-label">I. 히로인 2D SD 일러스트 & 표정 컬렉션</div>
+        <div class="section-label">I. 히로인 2D 일러스트 & 표정 컬렉션</div>
         <div style="display:flex;flex-wrap:wrap;gap:8px;">
           ${heroines
             .map((h) => {
@@ -390,10 +390,10 @@ export function mountApp(root, ambientTheme = { setTheme() {} }) {
         </div>
 
         <div class="vn-dialogue-stage">
-          <div class="vn-stage-portrait">${renderBishoujoSvg(selectedHeroine.id, activeExpr)}</div>
-          <div style="flex:1;">
-            <div class="speaker-badge">💖 ${selectedHeroine.name} · ${selectedHeroine.title}</div>
-            <p class="chronicle-prose" style="margin-bottom:10px;">
+          <div class="vn-stage-portrait mood-${activeExpr}">${renderBishoujoSvg(selectedHeroine.id, activeExpr)}</div>
+          <div class="vn-text-column">
+            <div class="speaker-badge">💖 ${selectedHeroine.name} · ${selectedHeroine.title} <span class="vn-emotion-tag">[${EXPRESSION_LABELS[activeExpr]}]</span></div>
+            <p class="chronicle-prose">
               ${
                 hGallery.met
                   ? `${selectedHeroine.endingSubtitle}\n지원기: ${selectedHeroine.assistName} (${selectedHeroine.assistDesc})`
@@ -503,8 +503,8 @@ export function mountApp(root, ambientTheme = { setTheme() {} }) {
       <div class="hub-grid">
         <section class="chronicle-panel">
           <div class="scene-banner">${renderEventSceneSvg(ev.scene)}</div>
-          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
-            <span class="eyebrow">${actMeta.name} · 제 ${r.chapterTurn}장</span>
+          <div class="vn-chapter-strip">
+            <span class="vn-chapter-kicker">${actMeta.name} · 제 ${r.chapterTurn}장</span>
             ${
               isBossReady
                 ? `<span class="hud-pill affection">👑 막의 군주 결전 개방!</span>`
@@ -515,11 +515,14 @@ export function mountApp(root, ambientTheme = { setTheme() {} }) {
           <h2 class="chronicle-title">${ev.title}</h2>
 
           <div class="vn-dialogue-stage">
-            <div class="vn-stage-portrait">${renderBishoujoSvg(speaker.id, expr)}</div>
-            <div style="flex:1;">
-              <div class="speaker-badge">💖 ${speaker.name} · ${speaker.title}</div>
+            <div class="vn-stage-portrait mood-${expr}">${renderBishoujoSvg(speaker.id, expr)}</div>
+            <div class="vn-text-column">
+              <div class="speaker-badge">💖 ${speaker.name} · ${speaker.title} <span class="vn-emotion-tag">[${EXPRESSION_LABELS[expr]}]</span></div>
               <p class="chronicle-prose">${ev.prose}</p>
               ${ev.quote ? `<div class="quote-callout">${ev.quote}</div>` : ''}
+              <div class="vn-inner-monologue">
+                지휘관 독백: 「${speaker.name}의 표정과 숨결이 가까이에 있다. 지금 어떤 말과 선택을 건넬까?」
+              </div>
             </div>
           </div>
 
@@ -658,15 +661,21 @@ export function mountApp(root, ambientTheme = { setTheme() {} }) {
     return `
       ${renderTopHud()}
       <section class="chronicle-panel">
-        <div class="eyebrow">HEROINE BOND EVENT · ${h.name} · ${scene.stage}/${h.bondScenes.length}단계</div>
+        <div class="vn-chapter-strip">
+          <span class="vn-chapter-kicker">HEROINE BOND EVENT · ${h.name} · ${scene.stage}/${h.bondScenes.length}단계</span>
+          <span style="font-size:0.78rem;color:var(--accent-rose);">현재 호감도 Lv.${r.affection[h.id] || 1}/5</span>
+        </div>
         <h2 class="chronicle-title">💖 ${scene.title}</h2>
 
         <div class="vn-dialogue-stage">
-          <div class="vn-stage-portrait">${renderBishoujoSvg(h.id, expr)}</div>
-          <div style="flex:1;">
-            <div class="speaker-badge">💖 ${h.name} (현재 호감도 Lv.${r.affection[h.id] || 1}/5)</div>
+          <div class="vn-stage-portrait mood-${expr}">${renderBishoujoSvg(h.id, expr)}</div>
+          <div class="vn-text-column">
+            <div class="speaker-badge">💖 ${h.name} <span class="vn-emotion-tag">[${EXPRESSION_LABELS[expr]}]</span></div>
             <p class="chronicle-prose">${scene.prose}</p>
             <div class="quote-callout">${scene.quote}</div>
+            <div class="vn-inner-monologue">
+              지휘관 독백: 「${h.name}의 진심이 담긴 눈빛이 조용히 내 마음을 두드린다.」
+            </div>
           </div>
         </div>
 
@@ -852,15 +861,15 @@ export function mountApp(root, ambientTheme = { setTheme() {} }) {
     return `
       ${renderTopHud()}
       <section class="chronicle-panel">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
-          <h2 class="chronicle-title">🏆 결투 승리! 당끼 댄스 세레모니 & 전리품 선택</h2>
+        <div class="vn-chapter-strip">
+          <h2 class="chronicle-title">🏆 결투 승리! 전리품 전술 카드 선택</h2>
           ${renderDanceBoostBadge()}
         </div>
         <div class="vn-dialogue-stage">
-          <div class="vn-stage-portrait">${renderBishoujoSvg(partnerHeroine.id, 'smile')}</div>
-          <div style="flex:1;">
-            <div class="speaker-badge">💖 ${partnerHeroine.name} · 승리 축하 댄스!</div>
-            <p class="chronicle-prose">결투에서 승리해 소녀들이 신나게 당끼 댄스를 추며 기뻐합니다! 덱에 편입할 전술 카드 1장을 선택하십시오.</p>
+          <div class="vn-stage-portrait mood-smile">${renderBishoujoSvg(partnerHeroine.id, 'smile')}</div>
+          <div class="vn-text-column">
+            <div class="speaker-badge">💖 ${partnerHeroine.name} <span class="vn-emotion-tag">[미소]</span></div>
+            <p class="chronicle-prose">결투가 끝나고 긴장이 풀리자 ${partnerHeroine.name}이(가) 안도의 미소를 지으며 다가옵니다. 덱에 편입할 전술 카드 1장을 선택하십시오.</p>
           </div>
         </div>
         <div class="hand-grid">
@@ -897,9 +906,9 @@ export function mountApp(root, ambientTheme = { setTheme() {} }) {
       ${renderTopHud()}
       <section class="chronicle-panel">
         <div class="vn-dialogue-stage">
-          <div class="vn-stage-portrait">${renderBishoujoSvg('noctis', 'smile')}</div>
-          <div style="flex:1;">
-            <div class="speaker-badge">💖 녹티스 · 방랑 암시장의 여우귀 상인</div>
+          <div class="vn-stage-portrait mood-smile">${renderBishoujoSvg('noctis', 'smile')}</div>
+          <div class="vn-text-column">
+            <div class="speaker-badge">💖 녹티스 · 방랑 암시장의 연우귀 상인 <span class="vn-emotion-tag">[미소]</span></div>
             <h2 class="chronicle-title">⚖️ 녹티스의 비밀 상점 & 기억 소각로</h2>
             <p class="quote-callout">「어서 와 단장~ 오늘도 진귀한 성물이랑 마도서를 잔뜩 챙겨왔어! 마음껏 골라봐!」</p>
           </div>
@@ -958,12 +967,21 @@ export function mountApp(root, ambientTheme = { setTheme() {} }) {
 
   function renderCamp() {
     const r = ui.run;
+    const partnerHeroine = getHeroine(r.heroineId);
     return `
       ${renderTopHud()}
       <section class="chronicle-panel">
-        <div class="eyebrow">STARLIGHT BIVOUAC</div>
-        <h2 class="chronicle-title">🏕️ 별빛 야영지 (자유 정비)</h2>
-        <p style="color:var(--text-secondary);">휴식, 성약 명상, 또는 카드 단련 중 하나를 선택하면 다음 장으로 진행합니다.</p>
+        <div class="vn-chapter-strip">
+          <span class="vn-chapter-kicker">STARLIGHT BIVOUAC · 야영과 단련</span>
+        </div>
+        <h2 class="chronicle-title">🏕️ 별빛 야영지</h2>
+        <div class="vn-dialogue-stage">
+          <div class="vn-stage-portrait mood-blush">${renderBishoujoSvg(partnerHeroine.id, 'blush')}</div>
+          <div class="vn-text-column">
+            <div class="speaker-badge">💖 ${partnerHeroine.name} <span class="vn-emotion-tag">[수줍은 홍조]</span></div>
+            <p class="chronicle-prose">모닥불이 타오르는 밤, ${partnerHeroine.name}이(가) 나란히 앉아 휴식과 단련의 시간을 권합니다.</p>
+          </div>
+        </div>
         ${ui.hubMessage ? `<div class="outcome-box"><strong>${ui.hubMessage}</strong></div>` : ''}
         <div style="display:flex;gap:10px;flex-wrap:wrap;">
           <button class="btn btn-primary" data-action="camp-rest" ${ui.hubMessage ? 'disabled' : ''}>
@@ -1006,15 +1024,15 @@ export function mountApp(root, ambientTheme = { setTheme() {} }) {
     return `
       <section class="chronicle-panel">
         <div class="scene-banner">${renderEventSceneSvg('throne')}</div>
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
-          <div class="eyebrow">CHRONICLE COMPLETED · SEED ${r.seed}</div>
+        <div class="vn-chapter-strip">
+          <span class="vn-chapter-kicker">CHRONICLE EPILOGUE · SEED ${r.seed}</span>
           ${renderDanceBoostBadge()}
         </div>
         <div class="vn-dialogue-stage">
-          <div class="vn-stage-portrait">${renderBishoujoSvg(ending.portraitId || 'elysia', 'blush')}</div>
-          <div style="flex:1;">
-            <h1 class="hero-title" style="font-size:1.85rem;">${ending.title}</h1>
-            <div style="color:var(--accent-rose);font-weight:700;margin-bottom:8px;">${ending.subtitle}</div>
+          <div class="vn-stage-portrait mood-blush">${renderBishoujoSvg(ending.portraitId || 'elysia', 'blush')}</div>
+          <div class="vn-text-column">
+            <h1 class="hero-title" style="font-size:1.85rem;text-align:left;">${ending.title}</h1>
+            <div style="color:var(--accent-rose);font-weight:700;">${ending.subtitle}</div>
             <p class="chronicle-prose">${ending.prose}</p>
           </div>
         </div>
@@ -1138,7 +1156,6 @@ export function mountApp(root, ambientTheme = { setTheme() {} }) {
       render();
     } else if (action === 'start-new-run') {
       soundEngine.playVictory();
-      triggerDanceBoost(3200);
       const seedEl = document.getElementById('seed-field');
       const ascEl = document.getElementById('ascension-select');
       const modEl = document.getElementById('modifier-select');
@@ -1205,7 +1222,6 @@ export function mountApp(root, ambientTheme = { setTheme() {} }) {
       render();
     } else if (action === 'choose-bond') {
       soundEngine.playGambitWin();
-      triggerDanceBoost(2800);
       const stage = Number(target.dataset.stage);
       const idx = Number(target.dataset.choiceIdx);
       const h = getHeroine(ui.activeBondHeroineId);
@@ -1274,7 +1290,6 @@ export function mountApp(root, ambientTheme = { setTheme() {} }) {
       const res = invokeHeroineAssist(ui.rng, ui.battle, ui.run, target.dataset.heroineId);
       if (res.ok && ui.battle.status === 'victory') {
         soundEngine.playVictory();
-        triggerDanceBoost(4500);
         ui.rewardCards = ui.rng.shuffle(getRewardCardPool()).slice(0, 3);
         ui.screen = 'reward';
       }
@@ -1292,7 +1307,6 @@ export function mountApp(root, ambientTheme = { setTheme() {} }) {
       }
       if (ui.battle.status === 'victory') {
         soundEngine.playVictory();
-        triggerDanceBoost(4500);
         ui.rewardCards = ui.rng.shuffle(getRewardCardPool()).slice(0, 3);
         ui.screen = 'reward';
       }
@@ -1306,7 +1320,6 @@ export function mountApp(root, ambientTheme = { setTheme() {} }) {
         ui.screen = 'defeated';
       } else if (ui.battle.status === 'victory') {
         soundEngine.playVictory();
-        triggerDanceBoost(4500);
         ui.rewardCards = ui.rng.shuffle(getRewardCardPool()).slice(0, 3);
         ui.screen = 'reward';
       }
